@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#050507">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="جدولي">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<title>جدولي</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
+<style>
+/* Black ground, light comes only from the dots and the active card. Same palette in both themes. */
+:root{color-scheme:dark;--bg:#050507;--ink:#f6f5fa;--mute:#9b98a8;--line:rgba(255,255,255,.13);--panel:#0f0e14;--w:224px}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,system-ui,"IBM Plex Sans Arabic","Segoe UI",sans-serif;overflow-x:clip;padding:env(safe-area-inset-top,0px) 0 calc(170px + env(safe-area-inset-bottom,0px))}
+button,input,select,textarea{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer;padding:0}
+:focus-visible{outline:2px solid #fff;outline-offset:3px}
+svg{display:block}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;display:grid;grid-template-columns:44px 1fr 44px;align-items:center;max-width:560px;margin:auto;padding:6px 12px;background:linear-gradient(var(--bg) 70%,transparent)}
+header button{width:44px;height:44px;display:grid;place-items:center;border-radius:50%}
+header button svg{width:22px}
+#ttl{text-align:center;font-weight:600;line-height:1.25}
+#ttl small{display:block;font-weight:400;font-size:13px;color:var(--mute)}
+#ring{position:relative;width:min(64vw,270px);aspect-ratio:1;margin:20px auto 0;transition:opacity .3s,transform .3s}
+#ring canvas{position:absolute;inset:0;width:100%;height:100%}
+#mid{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+#mid b{font-size:38px;line-height:1.1;font-weight:700}#mid b i{font-style:normal;font-size:20px;margin-inline-start:2px}
+#mid span{font-size:14px;color:var(--mute)}
+#ring em{position:absolute;white-space:nowrap;font-style:normal;font-size:13px;color:var(--mute);transform:translate(-50%,-50%)}
+.big #ring{opacity:.12;transform:scale(.9)}
+</style>
+<header>
+  <button id="prev" aria-label="السابق"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+  <div id="ttl" aria-live="polite"></div>
+  <button id="next" aria-label="التالي"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+</header>
+<div id="ring"><canvas id="cv" aria-hidden="true"></canvas><div id="mid"></div><div id="hrs"></div></div>
+
+<style>
+#car{overflow-anchor:none;display:flex;gap:14px;align-items:center;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:18px calc(50% - var(--w)/2) 14px}
+#car::-webkit-scrollbar{display:none}
+.card{--c:#3a35ff;--d:#1b1470;--l:#7fb2ff;position:relative;flex:none;width:var(--w);height:236px;border-radius:36px;scroll-snap-align:center;border:1px solid var(--line);background:#07070a;overflow:hidden;cursor:pointer;transform:scale(.86);opacity:.75;transition:transform .3s,opacity .3s}
+.card::before{content:"";position:absolute;inset:0;border-radius:inherit;opacity:0;transition:opacity .35s;box-shadow:inset 0 0 34px 2px var(--d),inset 0 0 0 1px color-mix(in srgb,var(--c) 60%,transparent);background:radial-gradient(130% 34% at 50% 104%,var(--l),transparent),linear-gradient(to top,var(--c) 0,var(--c) 14%,var(--d) 40%,transparent 62%)}
+.card.on{transform:none;opacity:1}.card.on::before{opacity:1}
+.big{--w:min(calc(100vw - 32px),528px)}
+.card>*{position:absolute}
+.card h2{top:20px;inset-inline:20px 60px;margin:0;font-size:17px;font-weight:600;display:flex;gap:9px;align-items:center;line-height:1.3}
+.card h2 svg{width:21px;flex:none}.card h2 span{overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.card p{bottom:18px;inset-inline:20px 66px;margin:0;font-size:15px;font-weight:500}
+.card p b{display:block;font-size:42px;line-height:1.15;font-weight:700;white-space:nowrap}.card p b i{font-style:normal;font-size:22px;margin-inline:2px 7px}
+.card .ed{top:9px;inset-inline-end:9px;width:44px;height:44px;display:grid;place-items:center}.card .ed svg{width:20px}
+.card .ck{bottom:18px;inset-inline-end:16px}
+.ck{width:44px;height:44px;border-radius:50%;border:2px solid rgba(255,255,255,.55);display:grid;place-items:center;flex:none}
+.ck svg{width:20px;opacity:0}.ck[aria-pressed=true]{background:#fff;border-color:#fff;color:#08080b}.ck[aria-pressed=true] svg{opacity:1}
+#dots{display:flex;justify-content:center;gap:5px;height:8px}
+#dots i{width:5px;height:5px;border-radius:9px;background:#4a4853;transition:width .25s,background .25s}#dots i.on{width:18px;background:#fff}
+#pb{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:14px;padding:0 16px}#rec{min-height:44px;padding:0 20px;border-radius:99px;background:#fff;color:#0a0a0e;font-weight:600}
+#prog{min-height:44px;padding:0 20px;border:1px solid var(--line);border-radius:99px;font-weight:500}
+</style>
+<section id="car" tabindex="0" aria-label="البطاقات"></section>
+<div id="dots" aria-hidden="true"></div>
+<div id="pb"><button id="rec" hidden></button><button id="prog" hidden></button></div>
+
+<style>
+main{max-width:560px;margin:18px auto 0;padding:0 16px;min-height:66vh}
+.pan{background:var(--panel);border:1px solid var(--line);border-radius:28px;padding:4px 16px;margin-bottom:16px}
+.pan h3{margin:14px 0 4px;font-size:15px;font-weight:500;color:var(--mute)}
+.row{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid rgba(255,255,255,.08)}
+.row:first-child,h3+.row{border-top:0}
+.row .ck{width:32px;height:32px;position:relative}.row .ck::after{content:"";position:absolute;inset:-8px}.row .ck svg{width:15px}
+.row .t{flex:1;text-align:start;min-height:44px}
+.row .t b{display:block;font-weight:600;overflow-wrap:anywhere}.row small{font-size:14px;color:var(--mute);display:block}
+.row .dur{text-align:end;white-space:nowrap;font-weight:500;font-size:15px}
+.row.dn .t b{color:var(--mute);text-decoration:line-through}
+.row.sel .t b{color:var(--l)}.row small.rn{color:var(--l);font-weight:500}.row .bad{color:#ff8f7a}
+.sw{width:12px;height:12px;border-radius:50%;background:var(--c);box-shadow:0 0 10px var(--c);flex:none}
+.empty{text-align:center;padding:26px 8px;color:var(--mute)}
+.empty button,.pri{display:inline-block;background:#fff;color:#0a0a0e;border-radius:99px;min-height:46px;padding:0 24px;font-weight:600}
+#sv{text-align:center;color:var(--mute);font-size:13px;margin:0}
+#add{position:fixed;z-index:6;inset-inline-end:max(20px,calc(50% - 264px));bottom:calc(88px + env(safe-area-inset-bottom,0px));width:60px;height:60px;border-radius:50%;background:#fff;color:#0a0a0e;display:grid;place-items:center;box-shadow:0 8px 30px #000}
+#add svg{width:26px}
+.nw #ring,.nw #add{display:none}.pv #ring,.pv #car,.pv #dots,.pv #pb,.pv #add,.pv header button{display:none}.pv #ttl{grid-column:2;font-size:20px;padding:8px 0}
+nav{position:fixed;z-index:7;inset:auto 0 0;display:flex;justify-content:center;background:rgba(9,9,12,.96);border-top:1px solid var(--line);padding:4px max(8px,calc(50% - 280px)) calc(4px + env(safe-area-inset-bottom,0px))}
+nav button{flex:1;min-height:60px;display:grid;justify-items:center;align-content:center;gap:3px;font-size:13px;color:var(--mute)}
+nav svg{width:24px}nav button[aria-current=page]{color:var(--ink);font-weight:600}
+.prg{display:flex;align-items:end;width:100%;min-height:150px;padding:20px;margin-bottom:14px;border-radius:32px;border:1px solid var(--c);text-align:start;background:radial-gradient(120% 40% at 50% 106%,var(--l),transparent),linear-gradient(to top,var(--c),var(--d) 45%,transparent 90%),#07070a}
+.prg b{display:block;font-size:23px;line-height:1.3}.prg svg{width:26px;margin-bottom:26px}
+.prg.off{background:#07070a;border:1px dashed var(--line);cursor:default}
+#bk{width:100%;min-height:76px;padding:10px 14px;border-radius:16px;border:1px solid var(--line);background:#08080b;font-size:16px;direction:ltr}
+.st{padding:18px}.st h2{margin:0;font-size:23px}.st p{color:var(--mute)}.st input,#fp{width:100%;min-height:48px;padding:10px 14px;border-radius:16px;border:1px solid var(--line);background:#08080b;font-size:16px;color:var(--ink)}.st #se{color:#ff8f7a}
+.pri,.del2{min-height:46px;padding:0 20px}.del2{color:var(--mute)}
+.bb{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0 14px}.bb button{min-height:46px;padding:0 18px;border-radius:99px;border:1px solid var(--line);font-weight:600}
+#toast{position:fixed;z-index:9;bottom:calc(160px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:#24222d;border-radius:99px;padding:4px 20px;display:flex;gap:16px;align-items:center;min-height:46px;white-space:nowrap}
+#toast button{min-height:44px;font-weight:700;color:#9fc4ff}
+</style>
+<main><div id="list"></div><p id="sv" role="status"></p></main>
+<button id="add" aria-label="أضف واجبًا"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+<nav id="nav" aria-label="الأقسام"></nav>
+<div id="toast" role="status" hidden></div>
+
+<style>
+dialog{border:1px solid var(--line);background:#121118;color:var(--ink);width:100%;max-width:560px;margin:auto auto 0;border-radius:30px 30px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom,0px));max-height:92dvh;overflow:auto}
+dialog::backdrop{background:rgba(0,0,0,.7)}
+dialog h2{margin:0;font-size:21px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.top button{min-height:44px;padding:0 8px;color:var(--mute)}
+label,.lb{display:block;font-size:14px;color:var(--mute);margin:14px 0 6px}
+dialog input,dialog textarea{width:100%;min-height:48px;padding:10px 14px;border-radius:16px;border:1px solid var(--line);background:#08080b;color:var(--ink);font-size:16px}
+.ch{display:flex;flex-wrap:wrap;gap:7px}
+.ch button{min-height:44px;padding:0 14px;border-radius:99px;border:1px solid var(--line);display:flex;align-items:center;gap:8px}
+.ch button[aria-pressed=true]{background:#fff;color:#0a0a0e;border-color:#fff}
+#fd{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}#fd button{padding:0;justify-content:center;font-size:13px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#err{color:#ff8f7a;margin:10px 0 0;font-size:15px}
+.act{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}.act .pri{flex:1}
+.del{min-height:46px;padding:0 16px;border:1px solid rgba(255,143,122,.5);border-radius:99px;color:#ff8f7a}
+#pg{height:calc(100dvh - env(safe-area-inset-top,0px) - 12px);max-height:none;max-width:900px;padding:8px 0 0;display:none;grid-template-rows:auto 1fr;overflow:hidden}#pg[open]{display:grid}#pg .top{margin:0;padding:0 18px}#pg h2{font-size:18px}#pg iframe{width:100%;height:100%;border:0;display:block}#pgbox{overflow:hidden}
+.rr{display:block;width:100%;text-align:start;padding:12px 0;border-top:1px solid rgba(255,255,255,.08);min-height:56px}.rr small{display:block;color:var(--mute);font-size:14px}#rl{margin-top:10px}
+</style>
+<dialog id="ed" aria-labelledby="edt">
+  <div class="top"><h2 id="edt"></h2><button id="edx">إغلاق</button></div>
+  <label for="fn" style="margin-top:0">الواجب</label><input id="fn" maxlength="80" autocomplete="off" placeholder="مثلاً: مراجعة محاضرة التشريح">
+  <div class="lb">المجال</div><div class="ch" id="fc"></div>
+  <div class="lb">التكرار</div><div class="ch" id="fr"><button data-r="1">كل أسبوع</button><button data-r="0">هذا اليوم فقط</button></div>
+  <div class="lb" id="fdl">الأيام</div><div class="ch" id="fd"></div>
+  <div class="two"><div><label for="fs">يبدأ</label><input id="fs" type="time"></div><div><label for="fm">المدة (دقيقة)</label><input id="fm" type="number" inputmode="numeric" min="5" max="1440"></div></div>
+  <div class="ch" id="fq" style="margin-top:8px"></div>
+  <div id="fpb"><label for="fp">هدف من لوحة تطوري</label><select id="fp"></select></div>
+  <label for="fo">ملاحظة</label><textarea id="fo" rows="2" maxlength="300"></textarea>
+  <p id="err" role="alert"></p>
+  <div class="act"><button class="pri" id="fsave">حفظ</button><button class="del" id="d1"></button><button class="del" id="d2">احذف من كل الأسابيع</button></div>
+</dialog>
+<dialog id="pg" aria-labelledby="pgt">
+  <div class="top"><h2 id="pgt"></h2><button id="pgx">إغلاق</button></div>
+  <div id="pgbox"></div>
+</dialog>
+
+<dialog id="rc" aria-labelledby="rct"><div class="top"><h2 id="rct">اختر وصفة</h2><button id="rx">إغلاق</button></div><input id="rq" type="search" placeholder="ابحث: دجاج، لحم، بيض…" aria-label="بحث بالوصفات"><div id="rl"></div></dialog>
+
+<script>
+{
+const $=s=>document.getElementById(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const ic=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const TICK=ic('<path d="M5 13l4.5 4.5L19 7" stroke-width="3"/>'),PEN=ic('<path d="M4 20h4L19 9l-4-4L4 16z"/>');
+/* c main, d deep, l light. links: the person's own programs, opened inside the app */
+const CATS={
+ gym:{n:'التمرين',c:'#ff2f5b',d:'#5c0a2e',l:'#ff9d57',i:ic('<path d="M3 9v6M6 6v12M18 6v12M21 9v6M6 12h12"/>'),links:[['برنامجي — 12 أسبوع','../fitness/']]},
+ food:{n:'الطهي',c:'#ff8a1f',d:'#5a2206',l:'#ffe07a',i:ic('<path d="M4 11h16v4a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM8 3v4M12 3v4M16 3v4"/>'),links:[['مختبر البهارات','../']]},
+ grow:{n:'التطور',c:'#d438f0',d:'#470c62',l:'#ff9be8',i:ic('<path d="M4 18l6-6 4 4 6-9M15 7h5v5"/>'),links:[['لوحة تطوري','../progress/']]},
+ study:{n:'الدراسة',c:'#1f8dff',d:'#08285e',l:'#7df0ff',i:ic('<path d="M12 6c-2-1.500-5-2-9-2v14c4 0 7 .5 9 2 2-1.500 5-2 9-2V4c-4 0-7 .5-9 2zM12 6v14"/>')},
+ uni:{n:'الدوام',c:'#3f3cff',d:'#16105f',l:'#86b4ff',i:ic('<path d="M3 9l9-5 9 5-9 5zM7 11.500V17c3 2 7 2 10 0v-5.500"/>')},
+ sleep:{n:'النوم',c:'#6a5cff',d:'#1c1650',l:'#c9c2ff',i:ic('<path d="M20 14A8 8 0 1 1 10 4a6.500 6.500 0 0 0 10 10z"/>')},
+ me:{n:'شخصي',c:'#14c78a',d:'#053d30',l:'#a4ffd0',i:ic('<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/>')}};
+const cat=k=>CATS[k]||CATS.me;
+const DN=['السبت','الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة'],DS=['سبت','أحد','اثنين','ثلاثاء','أربعاء','خميس','جمعة'];
+const DC=[['#3a35ff','#150f66','#86b8ff'],['#1f8dff','#08285e','#7df0ff'],['#d438f0','#470c62','#ff9be8'],['#ff2f5b','#5c0a2e','#ff9d57'],['#ff8a1f','#5a2206','#ffe07a'],['#7a4dff','#260f66','#d5b8ff'],['#14c78a','#053d30','#a4ffd0']];
+
+/* dates: always local */
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const D8=s=>{const[a,b,c]=s.split('-');return new Date(a,b-1,c,12)};
+const plus=(s,n)=>{const d=D8(s);d.setDate(d.getDate()+n);return iso(d)};
+const dow=s=>(D8(s).getDay()+1)%7,wk=s=>plus(s,-dow(s)),today=()=>iso(new Date());
+const nice=s=>D8(s).toLocaleDateString('ar-IQ-u-nu-latn',{day:'numeric',month:'long'});
+const now=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
+const clock=m=>{m=((m%1440)+1440)%1440;const h=Math.floor(m/60);return (h%12||12)+':'+String(m%60).padStart(2,'0')+(h<12?' ص':' م')};
+const hhmm=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+const dur=(m,u=x=>x)=>{const h=Math.floor(m/60),r=m%60;return (h?h+u('س'):'')+(h&&r?' ':'')+(r||!h?r+u('د'):'')};
+const durB=m=>dur(m,u=>`<i>${u}</i>`);
+
+/* store: one document per task (i_) and one per day (d_) */
+const LS='jadwal-1';let docs={};
+try{const o=JSON.parse(localStorage.getItem(LS)||'{}');docs=o.docs||{}}catch(e){}
+const cache=()=>{try{localStorage.setItem(LS,JSON.stringify({docs}));return true}catch(e){return false}};
+const say=t=>$('sv').textContent=t;
+function put(ch){for(const k in ch){if(ch[k]===null)delete docs[k];else docs[k]=ch[k]}say(cache()?'محفوظ على هذا الهاتف':'تعذّر الحفظ. انسخ بياناتك من «برامجي».');render()}
+const dayDoc=d=>docs['d_'+d]||{done:{},skip:{}};
+const items=()=>Object.keys(docs).filter(k=>k.startsWith('i_')).map(k=>({...docs[k],id:k}));
+const on=d=>{const s=dayDoc(d).skip||{},w=dow(d);return items().filter(x=>(x.date?x.date===d:(x.days||[]).includes(w)&&(!x.from||x.from<=d)&&(!x.to||d<x.to))&&!s[x.id]).sort((a,b)=>a.s-b.s||a.m-b.m)};
+const isDone=(d,id)=>!!(dayDoc(d).done||{})[id];
+const sum=a=>a.reduce((t,x)=>t+x.m,0);
+function tick(d,id){const x0=docs[id];const o=JSON.parse(JSON.stringify(dayDoc(d)));o.done=o.done||{};if(o.done[id])delete o.done[id];else{o.done[id]=1;try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}}if(x0&&x0.p)toBoard(d,x0.p,!!o.done[id]);put({['d_'+d]:o})}
+
+/* view: week (days or cats) or one day */
+let V={v:'day',m:'days',d:today(),k:null},G=[],act=0;
+const cur=d=>{const a=on(d),n=now(),x=d===today()&&a.find(x=>x.s+x.m>n)||a[0];return x&&x.id};
+const TABS=[['day','اليوم','<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'],['days','الأسبوع','<rect x="3" y="5" width="18" height="16" rx="4"/><path d="M3 10h18M8 3v4M16 3v4"/>'],['cats','المجالات','<circle cx="7" cy="7" r="3.500"/><circle cx="17" cy="7" r="3.500"/><circle cx="7" cy="17" r="3.500"/><circle cx="17" cy="17" r="3.500"/>'],['prog','برامجي','<path d="M5 4h14v16l-7-4-7 4z"/>']];
+const tab=()=>V.v==='week'?V.m:V.v;
+function programs(){
+ $('ttl').textContent='برامجي';G=[];
+ $('list').innerHTML=['gym','grow','food'].map(k=>{const c=CATS[k],L=c.links,st=css([c.c,c.d,c.l]);return L?`<button class="prg" style="${st}" data-a="prog" data-c="${k}"><span>${c.i}<b>${L[0][0]}</b>${c.n}</span></button>`:`<div class="prg off"><span>${c.i}<b>${c.n}</b>ملف هذا البرنامج غير مربوط بعد</span></div>`}).join('')+
+ goalPan()+'<div class="pan"><h3>نسخة احتياطية</h3><p style="margin:0 0 10px">جدولك محفوظ على هذا الهاتف فقط. انسخ بياناتك من وقت لوقت واحتفظ بها بالملاحظات.</p><textarea id="bk" aria-label="نص النسخة الاحتياطية" placeholder="الصق نسختك هنا"></textarea><div class="bb"><button data-a="copy">انسخ بياناتي</button><button data-a="back">رجّع من النص</button></div></div>'}
+const goalPan=()=>{const a=goals();return'<div class="pan"><h3>أهداف لوحة تطوري</h3>'+(a.length?a.map(m=>{const u=items().find(x=>x.p===m.id);return`<div class="row"><button class="t" data-a="goal" data-i="${esc(m.id)}"><b>${esc(m.n)}</b><small>${u?'مربوط بـ «'+esc(u.n)+'»':'اضغط حتى تضيفه للجدول'}</small></button><span class="dur">${esc(m.t)} بالأسبوع</span></div>`}).join(''):'<p style="margin:0 0 14px">ما وصلت أهدافك بعد. افتح لوحة تطوري من البطاقة أعلاه، واستورد نسختك الاحتياطية مرة واحدة. بعدها تظهر هنا.</p>')+'</div>'};
+async function copyAll(){const t=JSON.stringify(docs);$('bk').value=t;try{await navigator.clipboard.writeText(t);toast('انسخت')}catch(e){$('bk').select();toast('انسخ النص من المربع')}}
+function restore(){let o;try{o=JSON.parse($('bk').value)}catch(e){}
+ const num=n=>Number.isFinite(n),ok=o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).length&&Object.entries(o).every(([k,v])=>v&&(/^i_\w+$/.test(k)?typeof v.n==='string'&&num(v.s)&&num(v.m)&&(typeof v.date==='string'||Array.isArray(v.days)):/^d_\d{4}-\d\d-\d\d$/.test(k)));
+ if(!ok){toast('النص غير صحيح. الصق النسخة كاملة.');return}const b={};for(const k in o)b[k]=docs[k]||null;put(o);toast('رجعت بياناتك',()=>put(b))}
+function groups(){
+ if(V.v==='day')return on(V.d).map(x=>{const c=cat(x.c);return{k:x.id,n:x.n,ic:c.i,col:[c.c,c.d,c.l],m:x.m,s:x.s,x,d:V.d,sub:clock(x.s)+' – '+clock(x.s+x.m),nn:recipe(V.d,x.id)}});
+ const W=[...Array(7)].map((_,i)=>plus(wk(V.d),i));
+ const frac=r=>r.length?r.filter(e=>isDone(e.d,e.x.id)).length+' من '+r.length+' منجز':'فارغ';
+ if(V.m==='days')return W.map((d,i)=>{const r=on(d).map(x=>({d,x}));return{k:d,d,n:DN[i]+(d===today()?' · اليوم':''),col:DC[i],m:sum(r.map(e=>e.x)),r,sub:frac(r),day:1}});
+ return Object.keys(CATS).map(k=>{const c=CATS[k],r=W.flatMap(d=>on(d).filter(x=>(CATS[x.c]?x.c:'me')===k).map(x=>({d,x})));return{k,cat:k,n:c.n,ic:c.i,col:[c.c,c.d,c.l],m:sum(r.map(e=>e.x)),r,sub:frac(r)}}).filter(g=>g.m)}
+const css=c=>`--c:${c[0]};--d:${c[1]};--l:${c[2]}`;
+const ck=(d,x)=>`<button class="ck" data-a="tick" data-d="${esc(d)}" data-i="${esc(x.id)}" aria-pressed="${isDone(d,x.id)}" aria-label="منجز: ${esc(x.n)}">${TICK}</button>`;
+function render(){
+ const pv=V.v==='prog';document.body.classList.toggle('pv',pv);document.body.classList.toggle('nw',!pv&&!items().length);
+ $('nav').innerHTML=TABS.map(([k,n,i])=>`<button data-a="tab" data-k="${k}" ${tab()===k?'aria-current="page"':''}>${ic(i)}${n}</button>`).join('');
+ if(pv){if(!$('bk'))programs();return}
+ if(V.v==='day'&&!V.k)V.k=cur(V.d);
+ G=groups();const wkv=V.v==='week',T=G.reduce((t,g)=>t+g.m,0);
+ act=Math.max(0,G.findIndex(g=>g.k===V.k));
+ const w=wk(V.d);
+ $('ttl').innerHTML=wkv?`${w===wk(today())?'هذا الأسبوع':'الأسبوع'}<small>${nice(w)} – ${nice(plus(w,6))}</small>`:`${DN[dow(V.d)]}<small>${nice(V.d)}</small>`;
+ $('prev').setAttribute('aria-label',wkv?'الأسبوع السابق':'رجوع إلى الأسبوع');$('next').style.visibility='visible';$('next').setAttribute('aria-label',wkv?'الأسبوع التالي':'اليوم التالي');
+ const all=wkv?G.flatMap(g=>g.r):G.map(g=>({d:g.d,x:g.x})),dn=all.filter(e=>isDone(e.d,e.x.id)).length;
+ $('mid').innerHTML=`<b>${durB(T)}</b><span>${all.length?`أنجزت ${dn} من ${all.length}`:'لا شيء بعد'}</span>`;
+ $('hrs').innerHTML=wkv?'':[[50,-3,'12 ص'],[106,50,'6 ص'],[50,103,'12 م'],[-6,50,'6 م']].map(([x,y,t])=>`<em style="left:${x}%;top:${y}%">${t}</em>`).join('');
+ $('car').innerHTML=G.map((g,i)=>`<article class="card" data-n="${i}" style="${css(g.col)}"><h2>${g.ic||''}<span>${esc(g.nn||g.n)}</span></h2><p><b>${durB(g.m)}</b>${esc(g.sub)}</p>${g.x?`<button class="ed" data-a="edit" data-i="${esc(g.x.id)}" aria-label="تعديل ${esc(g.n)}">${PEN}</button>${ck(g.d,g.x)}`:''}</article>`).join('');
+ $('car').hidden=!G.length;$('dots').innerHTML=G.map(()=>'<i></i>').join('');
+ mute=Math.max(mute,Date.now()+250);const k0=V.k=G[act]?G[act].k:V.k;center(act,false);select(act);requestAnimationFrame(()=>requestAnimationFrame(()=>{if(V.k===k0)center(act,false)}))}
+function select(i){
+ act=i;const g=G[i];if(g)V.k=g.k;
+ [...$('car').children].forEach((c,j)=>c.classList.toggle('on',j===i));[...$('dots').children].forEach((c,j)=>c.classList.toggle('on',j===i));
+ const ck0=g&&(g.x?g.x.c:g.cat),L=ck0&&cat(ck0).links;$('prog').hidden=!L;if(L){$('prog').textContent='افتح '+L[0][0];$('prog').dataset.c=ck0}
+ $('rec').hidden=!(g&&g.x&&g.x.c==='food');$('rec').textContent=g&&g.nn?'غيّر الوصفة':'اختر وصفة';
+ light();list(g)}
+function list(g){
+ let h='';
+ if(V.v==='day'){const a=on(V.d);
+  h=a.length?`<div class="pan">${a.map((x,i)=>{const o=a.find((y,j)=>j<i&&y.s+y.m>x.s),nw=V.d===today()&&x.s<=now()&&now()<x.s+x.m;return row(V.d,x,`${clock(x.s)}${nw?' · الآن':''}${o?` <span class="bad">يتداخل مع ${esc(o.n)}</span>`:''}`,g&&x.id===g.k)}).join('')}</div>`:empty('هذا اليوم فارغ. ابدأ بأول واجب وحدد ساعته.')}
+ else{h=g&&g.r.length?`<div class="pan">${g.r.map(e=>row(e.d,e.x,(V.m==='cats'?DN[dow(e.d)]+' · ':'')+clock(e.x.s))).join('')}</div>`:empty(G.length?'ما عندك شيء بهذا اليوم.':'أسبوعك فارغ. أضف أول واجب وحدد يومه وساعته.');}
+ if(!items().length)h=first();
+ $('list').innerHTML=h}
+const empty=t=>`<div class="pan"><div class="empty"><p>${t}</p><button data-a="new">أضف واجبًا</button></div></div>`;
+const row=(d,x,s,sel)=>{const c=cat(x.c);return`<div class="row ${isDone(d,x.id)?'dn':''} ${sel?'sel':''}" style="${css([c.c,c.d,c.l])}">${ck(d,x)}<button class="t" data-a="open" data-d="${esc(d)}" data-i="${esc(x.id)}"><b>${esc(x.n)}</b>${recipe(d,x.id)?`<small class="rn">${esc(recipe(d,x.id))}</small>`:''}<small>${s}</small>${sel&&x.o?`<small>${esc(x.o)}</small>`:''}</button><span class="dur">${dur(x.m)}</span></div>`};
+
+/* carousel */
+const car=$('car');let mute=0,anim=0;
+const still=matchMedia('(prefers-reduced-motion:reduce)');
+const off=i=>{const c=car.children[i];if(!c)return 0;const a=c.getBoundingClientRect(),b=car.getBoundingClientRect();return a.left+a.width/2-b.left-b.width/2};
+function center(i,smooth){car.scrollTo({left:car.scrollLeft+off(i),behavior:smooth&&!matchMedia('(prefers-reduced-motion:reduce)').matches?'smooth':'instant'})}
+const jump=i=>{if(!G[i])return;select(i);mute=Date.now()+650;if(car.style.scrollSnapType!=='none')center(i,true)};
+let q=0,late=0;const seen=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;if(Date.now()<mute){clearTimeout(late);late=setTimeout(seen,mute-Date.now()+20);return}let b=0,m=1e9;G.forEach((_,i)=>{const o=Math.abs(off(i));if(o<m){m=o;b=i}});if(b!==act&&G.length)select(b)})};car.addEventListener('scroll',seen,{passive:true});
+car.addEventListener('keydown',e=>{const s={ArrowLeft:1,ArrowRight:-1}[e.key];if(s&&G[act+s]){e.preventDefault();jump(act+s)}else if(e.key==='Enter'&&e.target===car)openCard(act)});
+/* the card widens and the ring dims while the list is scrolled, as in the reference */
+addEventListener('scroll',()=>{const b=document.body.classList.contains('big'),y=scrollY,n=b?y>40:y>110;if(n===b)return;const t=Date.now(),me=++anim,w0=car.children[0]?car.children[0].offsetWidth:224;mute=t+700;document.body.classList.toggle('big',n);if(!G.length||V.v==='prog')return;const w1=n?Math.min(innerWidth-32,528):224,ms=still.matches?0:300;car.style.scrollSnapType='none';(function f(){if(me!==anim)return;const p=ms?Math.min(1,(Date.now()-t)/ms):1,e=1-(1-p)**3;if(p<1)car.style.setProperty('--w',w0+(w1-w0)*e+'px');else{car.style.removeProperty('--w')}center(act,false);if(p<1)requestAnimationFrame(f);else{car.style.scrollSnapType='';center(act,false)}})()},{passive:true});
+
+/* ring of dots */
+const cv=$('cv'),cx=cv.getContext('2d'),P=[];
+for(let i=0;i<54;i++)for(let r=0;r<4;r++)P.push({a:(i+r*.36)/54,r:.70+r*.082+Math.sin(i*1.7+r*2)*.013,v:0,t:0,c:[255,255,255]});
+const rgb=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16));let raf=0;
+function light(){
+ if(V.v==='prog')return;
+ let a=0,b=0;const g=G[act],T=G.reduce((t,x)=>t+x.m,0);
+ if(g)if(V.v==='day'){a=g.s/1440;b=a+Math.max(g.m,27)/1440}else if(T){a=G.slice(0,act).reduce((t,x)=>t+x.m,0)/T;b=a+g.m/T}
+ const c=g&&rgb(g.col[0]);P.forEach(p=>{const x=p.a%1;p.t=(x>=a&&x<b)||(x+1>=a&&x+1<b)?1:0;if(p.t)p.c=c});
+ if(!raf)raf=requestAnimationFrame(draw)}
+function draw(){
+ const s=cv.clientWidth,k=Math.min(3,devicePixelRatio||1);if(cv.width!==Math.round(s*k)){cv.width=cv.height=Math.round(s*k)}
+ cx.setTransform(k,0,0,k,0,0);cx.clearRect(0,0,s,s);let mv=false;const R=s/2;
+ for(const p of P){const e=p.t-p.v;if(Math.abs(e)>.01&&!still.matches){p.v+=e*.16;mv=true}else p.v=p.t;
+  const an=p.a*Math.PI*2-Math.PI/2,x=R+Math.cos(an)*p.r*R,y=R+Math.sin(an)*p.r*R,[r,g,b]=p.c;
+  if(p.v>.02){for(const[q,o]of[[4.2,.16],[2.4,.4]]){cx.fillStyle=`rgba(${r},${g},${b},${o*p.v})`;cx.beginPath();cx.arc(x,y,q*s/130,0,7);cx.fill()}}
+  cx.fillStyle=`rgba(255,255,255,${.42+.58*p.v})`;cx.beginPath();cx.arc(x,y,(.55+.75*p.v)*s/170,0,7);cx.fill()}
+ if(V.v==='day'&&V.d===today()){const an=now()/1440*Math.PI*2-Math.PI/2;cx.strokeStyle='#fff';cx.lineWidth=2.5;cx.lineCap='round';cx.beginPath();cx.moveTo(R+Math.cos(an)*R*.58,R+Math.sin(an)*R*.58);cx.lineTo(R+Math.cos(an)*R*.65,R+Math.sin(an)*R*.65);cx.stroke()}
+ raf=mv?requestAnimationFrame(draw):0}
+const ro=new ResizeObserver(()=>{if(!raf)raf=requestAnimationFrame(draw)});ro.observe(cv);
+
+/* moves */
+function go(n){V={...V,...n};scrollTo(0,0);document.body.classList.remove('big');render()}
+function openDay(d,k){go({v:'day',d,k:k||cur(d)})}
+function openCard(i){const g=G[i];if(!g)return;if(g.day)openDay(g.d);else if(g.x)edit(g.x.id);else scrollTo({top:240,behavior:'smooth'})}
+$('prev').onclick=()=>V.v==='day'?go({v:'week',m:'days',k:V.d}):shift(-7);
+$('next').onclick=()=>V.v==='day'?openDay(plus(V.d,1)):shift(7);
+function shift(n){const d=plus(V.d,n);go({d,k:V.m==='days'?plus(G[act]?G[act].k:V.d,n):V.k})}
+function openTab(k){if(k==='day')openDay(today());else if(k==='prog')go({v:'prog'});else go({v:'week',m:k,d:V.v==='prog'?today():V.d,k:k==='days'?(V.v==='day'?V.d:wk(today())===wk(V.d)?today():V.d):null})}
+$('prog').onclick=()=>program($('prog').dataset.c);
+$('add').onclick=()=>edit();
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]'),c=e.target.closest('.card');
+ if(b){const s=b.dataset;if(s.a==='tab')openTab(s.k);if(s.a==='boot')boot();if(s.a==='goal')goal(s.i);if(s.a==='copy')copyAll();if(s.a==='back')restore();if(s.a==='tick')tick(s.d,s.i);if(s.a==='edit')edit(s.i);if(s.a==='new')edit();if(s.a==='prog')program(s.c);
+  if(s.a==='open'){if(V.v==='week')openDay(s.d,s.i);else{const i=G.findIndex(g=>g.k===s.i);if(i===act)edit(s.i);else jump(i)}}}
+ else if(c){const i=+c.dataset.n;i===act?openCard(i):jump(i)}});
+
+/* editor */
+let F=null;const Q=[30,45,60,90,120];
+function edit(id,keep){const x=id&&docs[id],d=V.v==='day'?V.d:(V.m==='days'&&G[act]?G[act].k:today());
+ if(keep)F=keep;else{const l=on(d).at(-1);F=x?{id,d,n:x.n,c:x.c,r:!x.date,days:x.date?[dow(d)]:[...x.days],s:hhmm(x.s),m:x.m,o:x.o||'',p:x.p||''}:{d,n:'',c:'study',r:true,days:[dow(d)],s:hhmm(l?Math.min(1380,l.s+l.m):9*60),m:45,o:'',p:''}}
+ $('fn').value=F.n;$('fs').value=F.s;$('fm').value=F.m;$('fo').value=F.o;$('err').textContent='';form();if(!$('ed').open)$('ed').showModal()}
+function form(){const rec=F.id&&docs[F.id]&&!docs[F.id].date;
+ $('edt').textContent=F.id?'تعديل الواجب':'واجب جديد';
+ $('fc').innerHTML=Object.keys(CATS).map(k=>`<button data-k="${k}" aria-pressed="${F.c===k}"><i class="sw" style="--c:${CATS[k].c}"></i>${CATS[k].n}</button>`).join('');
+ document.querySelectorAll('#fr button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.r==='1')===F.r));
+ $('fr').lastElementChild.textContent=DN[dow(F.d)]+' '+nice(F.d)+' فقط';
+ $('fd').hidden=$('fdl').hidden=!F.r;$('fd').innerHTML=DS.map((n,i)=>`<button data-k="${i}" aria-pressed="${F.days.includes(i)}" aria-label="${DN[i]}">${n}</button>`).join('');
+ $('fq').innerHTML=Q.map(m=>`<button data-k="${m}" aria-pressed="${+F.m===m}">${dur(m)}</button>`).join('');
+ const gl=goals();$('fpb').hidden=!gl.length;$('fp').innerHTML='<option value="">بدون ربط</option>'+gl.map(m=>`<option value="${esc(m.id)}" ${F.p===m.id?'selected':''}>${esc(m.n)}</option>`).join('');
+ $('d1').hidden=!F.id;$('d1').textContent=rec?'احذف من هذا اليوم':'حذف';$('d2').hidden=!rec}
+$('fn').oninput=e=>F.n=e.target.value;$('fo').oninput=e=>F.o=e.target.value;$('fp').onchange=e=>F.p=e.target.value;$('fs').oninput=e=>F.s=e.target.value;$('fm').oninput=e=>{F.m=e.target.value;form()};
+const pick=(id,f)=>$(id).onclick=e=>{const b=e.target.closest('button');if(b){f(b.dataset);form()}};
+pick('fc',s=>F.c=s.k);pick('fr',s=>F.r=s.r==='1');pick('fd',s=>{const k=+s.k;F.days=F.days.includes(k)?F.days.filter(x=>x!==k):[...F.days,k].sort()});pick('fq',s=>{F.m=+s.k;$('fm').value=F.m});
+$('fsave').onclick=()=>{const n=F.n.trim(),m=Math.round(+F.m),t=/^(\d\d):(\d\d)/.exec(F.s||'');
+ const er=!n?'اكتب اسم الواجب.':!t?'حدد ساعة البداية.':!(m>=5&&m<=1440)?'المدة بين 5 و1440 دقيقة.':F.r&&!F.days.length?'اختر يومًا واحدًا على الأقل.':'';if(er){$('err').textContent=er;return}
+ const o={n,c:F.c,s:+t[1]*60+ +t[2],m,o:F.o.trim(),p:F.p||''},old=F.id&&docs[F.id],nid='i_'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),ch={};let id=F.id||nid;
+ if(F.r)ch[id]={...o,days:F.days,from:old&&!old.date?old.from||'':old&&old.date?old.date:wk(F.d)<=today()&&!old?wk(F.d):F.d,to:old&&old.to||''};
+ else if(old&&!old.date){const dd=JSON.parse(JSON.stringify(dayDoc(F.d)));dd.skip={...dd.skip,[F.id]:1};if(dd.done&&dd.done[F.id]){delete dd.done[F.id];dd.done[nid]=1}id=nid;ch['d_'+F.d]=dd;ch[nid]={...o,date:F.d}}
+ else ch[id]={...o,date:F.d};
+ $('ed').close();if(V.v==='day')V.k=id;put(ch);if(o.p){sync();render()}if(V.v==='prog')programs();toast('انحفظ')};
+function goal(id){const m=goals().find(g=>g.id===id);if(m)edit(null,{d:today(),n:m.n,c:'grow',r:true,days:[],s:'',m:'',o:'',p:id})}
+function undoable(ch,t){const b={};for(const k in ch)b[k]=docs[k]?JSON.parse(JSON.stringify(docs[k])):null;$('ed').close();put(ch);toast(t,()=>put(b))}
+$('d1').onclick=()=>{const x=docs[F.id];if(x.date)undoable({[F.id]:null},'انحذف');else{const dd=JSON.parse(JSON.stringify(dayDoc(F.d)));dd.skip={...dd.skip,[F.id]:1};undoable({['d_'+F.d]:dd},'انحذف من هذا اليوم')}};
+/* keeps earlier weeks as a record: the task just stops from this day on */
+$('d2').onclick=()=>{const x=docs[F.id],past=x.from&&x.from<F.d;undoable({[F.id]:past?{...x,to:F.d}:null},past?'توقّف من هذا اليوم فصاعدًا':'انحذف')};
+$('edx').onclick=()=>$('ed').close();$('ed').addEventListener('close',()=>F=null);
+let tt=0;function toast(t,undo){const e=$('toast');e.textContent=t;if(undo){const b=document.createElement('button');b.textContent='تراجع';b.onclick=()=>{e.hidden=true;undo()};e.append(b)}e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,undo?7000:2200)}
+
+/* linked programs, live inside the app */
+function program(k){const[n,u]=cat(k).links[0],f=document.createElement('iframe');$('pgt').textContent=n;f.src=u;f.title=n;$('pgbox').replaceChildren(f);$('pg').showModal()}
+$('pgx').onclick=()=>$('pg').close();$('pg').addEventListener('close',()=>{$('pgbox').replaceChildren();setTimeout(()=>{sync();$('bk')&&programs();render()},60)});
+
+/* ---- links with the other apps (same site, same storage) ---- */
+const BK='tatawwur-v1',board=()=>{try{const o=JSON.parse(localStorage.getItem(BK));return o&&o.fr&&Array.isArray(o.fr.must)?o:null}catch(e){return null}};
+const goals=()=>{const b=board();return b?b.fr.must.filter(m=>m&&m.id&&m.n):[]};
+/* one tick on the progress board = its log entry for that date */
+function toBoard(d,p,v){const b=board();if(!b||d>today()||!b.fr.must.some(m=>m.id===p))return;const l=b.fr.log=b.fr.log||{};l[d]=l[d]||{};if(v)l[d][p]=1;else delete l[d][p];if(!Object.keys(l[d]).length)delete l[d];try{localStorage.setItem(BK,JSON.stringify(b))}catch(e){}}
+function sync(){
+ const T=today(),ch={},put1=(d,id,v)=>{const k='d_'+d,o=ch[k]||JSON.parse(JSON.stringify(dayDoc(d)));o.done=o.done||{};if(!!o.done[id]===v)return;if(v)o.done[id]=1;else delete o.done[id];ch[k]=o};
+ const b=board();if(b){const ids=new Set(goals().map(m=>m.id));for(let i=0;i<14;i++){const d=plus(T,-i),l=(b.fr.log||{})[d]||{};on(d).forEach(x=>{if(x.p&&ids.has(x.p))put1(d,x.id,!!l[x.p])})}}
+ /* a training day newly finished in the 12-week app ticks that date's training here */
+ try{const done=Object.keys(JSON.parse(localStorage.getItem('p4.done')||'{}')),was=JSON.parse(localStorage.getItem('jadwal-fit')||'null');
+  if(was&&done.some(k=>!was.includes(k))){const t=+localStorage.getItem('p4.ts'),d=t?iso(new Date(t)):T,x=on(d).find(x=>x.c==='gym');if(x){put1(d,x.id,true);if(x.p)toBoard(d,x.p,true)}}
+  localStorage.setItem('jadwal-fit',JSON.stringify(done))}catch(e){}
+ if(Object.keys(ch).length){Object.assign(docs,ch);cache()}}
+
+/* recipe names come from the cooking app itself, so new ones appear here too */
+let RC=[];try{RC=JSON.parse(localStorage.getItem('jadwal-rc')||'[]')}catch(e){}
+fetch('../').then(r=>r.ok?r.text():'').then(t=>{const a=[...t.matchAll(/\{n:'([^']+)',d:'([^']+)',t:\d+/g)].map(m=>[m[1],m[2]]);if(a.length){RC=a;try{localStorage.setItem('jadwal-rc',JSON.stringify(a))}catch(e){}}}).catch(()=>{});
+const recipe=(d,id)=>(dayDoc(d).rec||{})[id];
+let RP=null;function recipes(){const g=G[act];if(!g||!g.x)return;RP=[g.d,g.x.id];$('rq').value='';rlist();$('rc').showModal()}
+function rlist(){const q=$('rq').value.trim(),a=RC.filter(r=>!q||(r[0]+' '+r[1]).includes(q));$('rl').innerHTML=(a.length?a.map(r=>`<button class="rr" data-n="${esc(r[0])}"><b>${esc(r[0])}</b><small>${esc(r[1])}</small></button>`).join(''):`<p>${RC.length?'لا توجد وصفة بهذا الاسم.':'لم تُحمّل الوصفات. تأكد من الإنترنت وافتح التطبيق مرة ثانية.'}</p>`)}
+$('rq').oninput=rlist;$('rx').onclick=()=>$('rc').close();
+$('rl').onclick=e=>{const b=e.target.closest('.rr');if(!b)return;const[d,id]=RP,o=JSON.parse(JSON.stringify(dayDoc(d)));o.rec={...o.rec,[id]:b.dataset.n};$('rc').close();put({['d_'+d]:o});toast('وصفة اليوم: '+b.dataset.n)};
+$('rec').onclick=recipes;
+
+/* first run: days and lengths come from the 12-week program, hours from the person */
+const GYM=[['قاعة: الجزء العلوي',70],['كيس: تقنية',50],['قاعة: الرجلين + قفز',65],['كيس: جولات قوية',45],['قاعة: الجسم كله',60],['تحمّل هادئ / HIIT',50]];
+function first(){return`<div class="pan st"><h2>ابدأ من برامجك</h2><p>حدد ساعاتك فقط. أيام التمرين ومدته تجي من برنامج الـ12 أسبوع، والطبخ كل يوم ووصفته تختارها من مختبر البهارات. اترك أي ساعة فارغة حتى تتخطاها.</p>
+ <label for="s1">متى تتمرن؟</label><input id="s1" type="time"><label for="s2">متى تطبخ؟</label><input id="s2" type="time"><label for="s3">كم دقيقة للطبخ؟</label><input id="s3" type="number" inputmode="numeric" min="5" max="600" placeholder="مثلاً 45">
+ <p id="se" role="alert"></p><button class="pri" data-a="boot">سوّي جدولي</button> <button class="del2" data-a="new">أبدأ من الصفر</button></div>`}
+function boot(){const t=i=>{const m=/^(\d\d):(\d\d)/.exec($(i).value);return m?+m[1]*60+ +m[2]:null},g=t('s1'),f=t('s2'),m=Math.round(+$('s3').value),w=wk(today()),ch={};
+ if(g===null&&f===null){$('se').textContent='حدد ساعة واحدة على الأقل.';return}
+ if(f!==null&&!(m>=5&&m<=600)){$('se').textContent='اكتب مدة الطبخ بالدقائق.';return}
+ if(g!==null)GYM.forEach(([n,d],i)=>ch['i_gym'+i]={n,c:'gym',days:[i],s:g,m:d,o:'',from:w,to:''});
+ if(f!==null)ch.i_food={n:'الطبخ',c:'food',days:[0,1,2,3,4,5,6],s:f,m,o:'',from:w,to:''};
+ V.k=null;put(ch);toast('جدولك جاهز')}
+
+setInterval(()=>{if(V.v==='day'&&V.d===today()&&!raf)raf=requestAnimationFrame(draw)},60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!document.querySelector('dialog[open]')&&!(V.v==='prog')){sync();if(items().length)render()}});
+sync();render();
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}
+if('serviceWorker'in navigator&&/^http/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>

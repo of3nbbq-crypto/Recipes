@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0d0e10">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="برنامجي">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<title>برنامجي — 12 أسبوع</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=Bebas+Neue&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0d0e10;--card:#16171b;--card2:#1d1f24;--line:#2b2d33;--text:#ece7da;--muted:#9a968c;--red:#e2321f;--yellow:#f1c232;--green:#7fb069;--orange:#ff8a3d;--paper:#e9e3d4;
+--body:'IBM Plex Sans Arabic','Segoe UI',Tahoma,sans-serif;--num:'Bebas Neue',Impact,'Arial Narrow',sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;touch-action:manipulation}
+body,button,a,input,select,label,textarea{touch-action:manipulation}
+body{background:var(--bg);color:var(--text);font-family:var(--body);font-size:16px;line-height:1.7;padding-bottom:90px}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.08;mix-blend-mode:overlay;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1.2 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+button,input,select{font:inherit;color:inherit}
+.wrap{max-width:820px;margin:0 auto;padding:0 16px;position:relative;z-index:1}
+.num{font-family:var(--num);letter-spacing:.02em}
+.muted{color:var(--muted)}
+h1,h2,h3{font-weight:700;line-height:1.3}
+
+/* header + tabs */
+header{padding:18px 0 6px}
+header h1{font-size:22px}
+header p{font-size:14px;color:var(--muted)}
+.tabs{position:fixed;bottom:0;left:0;right:0;z-index:40;background:rgba(13,14,16,.97);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
+.tabs button{flex:1;max-width:205px;background:none;border:none;padding:10px 4px 12px;cursor:pointer;color:var(--muted);font-size:14px;font-weight:500;border-top:3px solid transparent}
+.tabs button span{display:block;font-size:20px;line-height:1.2}
+.tabs button.on{color:var(--text);border-top-color:var(--red)}
+.panel{display:none}.panel.on{display:block}
+
+/* day picker */
+.daypick{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:10px 0 12px}
+.daypick button{background:var(--card);border:2px solid var(--line);border-radius:10px;padding:8px 0 6px;cursor:pointer;text-align:center;font-size:13px}
+.daypick button b{display:block;font-size:15px}
+.daypick button i{display:block;font-style:normal;font-size:11px;font-weight:700;margin-top:2px}
+.daypick button.on{border-color:var(--text);background:var(--card2)}
+.daypick button.today{box-shadow:inset 0 -3px 0 var(--yellow)}
+.t-gym{color:var(--red)}.t-hiit{color:var(--orange)}.t-bag{color:var(--yellow)}.t-rest{color:var(--green)}.t-easy{color:#5fb3f0}
+.weekbar{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin-bottom:14px}
+.weekbar .ctl{display:flex;align-items:center;gap:8px}
+.weekbar button{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--card2);cursor:pointer;font-size:18px}
+.weekbar .wn{font-family:var(--num);font-size:30px;min-width:34px;text-align:center}
+.pill{display:inline-block;font-size:12px;font-weight:700;padding:2px 10px;border-radius:99px}
+.pill.light{background:var(--green);color:#111}.pill.norm{background:#2f3138;color:var(--text)}.pill.test{background:var(--yellow);color:#111}
+
+/* day head */
+.dayhead{background:var(--paper);color:#141414;border-radius:14px;padding:16px;margin-bottom:14px}
+.dayhead .tag{font-size:12px;font-weight:700;color:#fff;padding:2px 10px;border-radius:99px;display:inline-block;margin-bottom:6px}
+.dayhead h2{font-size:22px}
+.dayhead p{font-size:15px;color:#3a3a36;margin-top:4px}
+.dayhead .meta{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px;font-size:14px;font-weight:500}
+.prog{height:8px;background:#cfc7b3;border-radius:99px;margin-top:10px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--red);transition:width .3s}
+
+/* blocks */
+.block{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:12px;overflow:hidden}
+.bh{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;background:var(--card2);border-bottom:1px solid var(--line)}
+.bh h3{font-size:17px}
+.bh small{color:var(--muted);font-size:13px;font-weight:400}
+.bnote{padding:10px 14px 0;font-size:14px;color:#cfc9bb}
+.ex{padding:12px 14px;border-bottom:1px dashed var(--line)}
+.ex:last-child{border-bottom:none}
+.ex.done .exn{color:var(--green);text-decoration:line-through}
+.exn{font-size:17px;font-weight:700}
+.exn .k{font-family:var(--num);color:var(--muted);font-size:20px;margin-left:6px}
+.how{font-size:14px;color:#cfc9bb;margin-top:2px}
+.alt{font-size:13px;color:#9fd38a}
+.rx{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.rx span{font-size:13px;background:#24262c;border-radius:8px;padding:2px 9px}
+.rx span b{font-family:var(--num);font-size:17px;font-weight:400;margin-left:3px}
+.setrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sets{display:flex;gap:6px}
+.sets button{width:40px;height:40px;border-radius:50%;border:2px solid #4a4c54;background:transparent;cursor:pointer;font-family:var(--num);font-size:19px;color:var(--muted)}
+.sets button.on{background:var(--green);border-color:var(--green);color:#111}
+.wt{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);margin-right:auto}
+.wt input{width:74px;background:var(--bg);border:1px solid #44464d;border-radius:8px;padding:7px 6px;text-align:center}
+.tbtn{width:100%;border:none;background:var(--red);color:#fff;font-weight:700;padding:12px;font-size:16px;cursor:pointer}
+.tbtn.y{background:var(--yellow);color:#111}.tbtn.o{background:var(--orange);color:#111}
+.btn{border:1px solid var(--line);background:var(--card2);border-radius:10px;padding:9px 16px;cursor:pointer;font-weight:500}
+.btn.red{background:var(--red);border-color:var(--red);color:#fff}
+.list{list-style:none;padding:8px 14px 12px}
+.list li{padding:6px 0;border-bottom:1px dashed var(--line);font-size:15px}
+.list li:last-child{border-bottom:none}
+.list li b{font-weight:700}
+
+/* rest bar */
+.restbar{position:fixed;left:50%;bottom:78px;transform:translateX(-50%);z-index:45;background:var(--paper);color:#111;border-radius:14px;display:none;align-items:center;gap:12px;padding:8px 14px;box-shadow:0 10px 40px rgba(0,0,0,.6)}
+.restbar.on{display:flex}
+.restbar .t{font-family:var(--num);font-size:40px;line-height:1;min-width:80px;text-align:center}
+.restbar button{border:1px solid #111;background:none;border-radius:8px;padding:4px 10px;cursor:pointer;color:#111}
+
+/* timer overlay */
+.ov{position:fixed;inset:0;z-index:60;background:rgba(8,8,10,.98);display:none;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center}
+.ov.on{display:flex}
+.ov .x{position:absolute;top:14px;left:14px;background:none;border:1px solid var(--line);border-radius:10px;padding:6px 12px;cursor:pointer}
+.ov .ttl{font-size:15px;color:var(--muted)}
+.ov .ph{font-size:30px;font-weight:700;margin-top:10px}
+.ov .clk{font-family:var(--num);font-size:min(34vw,170px);line-height:1}
+.ov .rd{font-size:16px;color:var(--muted)}
+.ov .lbl{min-height:90px;margin-top:10px}
+.ov .lbl b{display:block;font-family:var(--num);font-size:48px;line-height:1.1}
+.ov .lbl span{font-size:17px}
+.ov .ctl{display:flex;gap:10px;margin-top:16px}
+.ov .ctl button{padding:12px 26px;border-radius:12px;border:none;font-weight:700;font-size:17px;cursor:pointer}
+.ov.work{background:#2a0d09}.ov.work .ph{color:#ff6a55}
+.ov.rest .ph{color:var(--green)}.ov.prep .ph{color:var(--yellow)}
+.ov .bar{width:min(90vw,420px);height:10px;background:#2b2d33;border-radius:99px;overflow:hidden;margin-top:8px}
+.ov .bar i{display:block;height:100%;background:var(--text);width:0}
+
+/* week tab */
+.wtable{width:100%;border-collapse:collapse;font-size:15px;background:var(--card);border-radius:14px;overflow:hidden}
+.wtable td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+.wtable td:first-child{font-weight:700;white-space:nowrap}
+.wtable small{color:var(--muted);display:block;font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0}
+.card h3{font-size:17px;margin-bottom:6px}
+.rules{padding-right:20px;font-size:15px}
+.rules li{margin-bottom:6px}
+.phases{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+.phases div{background:var(--card2);border-radius:10px;padding:8px;font-size:13px;border:2px solid transparent}
+.phases div.on{border-color:var(--red)}
+.phases b{display:block;font-size:14px}
+
+/* log */
+.form{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.form label{display:flex;flex-direction:column;font-size:13px;color:var(--muted);gap:4px}
+.form input{background:var(--bg);border:1px solid #44464d;border-radius:8px;padding:9px;width:100%}
+.form .full{grid-column:1/-1}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.kpi{background:var(--card2);border-radius:10px;padding:10px}
+.kpi b{font-family:var(--num);font-size:30px;font-weight:400;display:block;line-height:1}
+.kpi span{font-size:12px;color:var(--muted)}
+.chart svg{width:100%;height:auto;display:block}
+.alert{border-radius:10px;padding:10px 12px;font-size:14px;margin-top:10px;display:none}
+.alert.on{display:block}.alert.bad{border:2px solid var(--red)}.alert.ok{border:2px solid var(--green)}
+table.log,table.tests{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
+table.log td,table.log th,table.tests td,table.tests th{padding:6px 4px;border-bottom:1px dashed var(--line);text-align:center}
+table.log th,table.tests th{font-size:12px;color:var(--muted);font-weight:500}
+table.tests td.tn{text-align:right;font-size:14px;font-weight:700;border-bottom:none;padding-top:12px}
+table.tests input{width:100%;max-width:90px;background:var(--bg);border:1px solid #44464d;border-radius:8px;padding:6px 4px;text-align:center}
+.del{background:none;border:none;color:var(--muted);cursor:pointer;font-size:16px}
+
+/* science */
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:8px}
+summary{cursor:pointer;padding:12px 14px;font-weight:700;list-style:none;display:flex;justify-content:space-between;gap:10px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";color:var(--muted);font-size:20px;line-height:1}
+details[open] summary::after{content:"−"}
+details .b{padding:0 14px 14px;font-size:15px;color:#d7d1c3}
+details .ap{display:block;background:var(--paper);color:#111;border-radius:8px;padding:8px 10px;margin-top:8px;font-size:14px}
+.refs{direction:ltr;text-align:left;font-size:12.5px;color:var(--muted);padding-left:22px;margin-top:14px}
+.refs li{margin-bottom:5px}
+.cover{position:relative;border-radius:16px;overflow:hidden;margin:12px 0 4px;background:#000 center/cover no-repeat;aspect-ratio:236/140;max-height:260px;width:100%;display:block}
+.cover.on{display:block}
+.cover::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(13,14,16,.85),transparent 60%)}
+.coverbar{display:flex;gap:8px;margin-top:8px}
+.coverbar button,.coverbar label{font-size:13px;border:1px solid var(--line);background:var(--card);border-radius:99px;padding:5px 12px;cursor:pointer;color:var(--muted)}
+.coverbar input{display:none}
+.finish{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--card);border:2px dashed var(--line);border-radius:14px;padding:14px;margin:4px 0 12px}
+.finish.ok{border:2px solid var(--green)}
+.finish b{display:block;font-size:16px}.finish span{font-size:13px;color:var(--muted)}
+.finish .btn{white-space:nowrap}
+.daypick button.dn b{color:var(--green)}
+.toast{position:fixed;left:50%;top:14px;transform:translate(-50%,-140%);z-index:55;background:var(--paper);color:#111;border-radius:14px;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:700;box-shadow:0 10px 40px rgba(0,0,0,.5);transition:transform .3s;width:min(92vw,380px)}
+.toast.on{transform:translate(-50%,0)}
+.toast button{border:none;background:var(--red);color:#fff;border-radius:10px;padding:7px 12px;font-weight:700;cursor:pointer;white-space:nowrap}
+.logl{margin-top:10px}.le{border-top:1px dashed var(--line);padding:10px 0}.le .lh{display:flex;justify-content:space-between;align-items:center}.le .lv{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.le .lv span{background:var(--card2);border-radius:8px;padding:3px 9px;font-size:13px}.le .lv b{font-family:var(--num);font-size:17px;font-weight:400}
+.savest{display:inline-block;font-size:12px;border-radius:99px;padding:2px 10px;margin-top:6px;background:#24262c;color:var(--muted)}.savest.ok{color:var(--green)}.savest.off{color:var(--yellow)}.savest.saving{color:var(--text)}
+footer{font-size:13px;color:var(--muted);margin:24px 0}
+@media (max-width:520px){.daypick button{font-size:11px}.daypick button b{font-size:13px}.phases{grid-template-columns:repeat(2,1fr)}.kpis{grid-template-columns:repeat(2,1fr)}}
+header{padding-top:max(18px,env(safe-area-inset-top))}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <h1>برنامجي — 12 أسبوع</h1>
+    <p>لياقة عامة، ملاكمة، نزول دهون، والحفاظ على العضل.</p>
+    <div class="savest ok" id="saveSt" role="status" aria-live="polite">✓ محفوظ على هذا الجهاز</div>
+    <div class="cover on" id="cover" role="img" aria-label="قفازات ملاكمة معلّقة على حبال الحلبة"></div>
+    <div class="coverbar"><label>🖼 <span id="coverLbl">غيّر الصورة</span><input type="file" accept="image/*" id="coverIn"></label><button id="coverDel" style="display:none">رجّع الصورة الأصلية</button></div>
+  </header>
+
+  <!-- TODAY -->
+  <section class="panel on" id="p-today">
+    <div class="daypick" id="daypick"></div>
+    <div class="weekbar">
+      <div>الأسبوع <span id="wkType"></span></div>
+      <div class="ctl"><button id="wkMinus" aria-label="الأسبوع السابق">−</button><span class="wn" id="wkNum">1</span><button id="wkPlus" aria-label="الأسبوع التالي">+</button></div>
+    </div>
+    <div id="dayView"></div>
+  </section>
+
+  <!-- WEEK -->
+  <section class="panel" id="p-week">
+    <h2 style="margin:10px 0">الأسبوع</h2>
+    <table class="wtable" id="wtable"></table>
+    <div class="card">
+      <h3>6 قواعد بسيطة</h3>
+      <ol class="rules">
+        <li><b>الوزن الصحيح:</b> وزن تكمل به العدد المطلوب ويبقى عندك 1–2 تكرار قبل العجز.</li>
+        <li><b>متى تزيد الوزن:</b> إذا كملت كل المجموعات بأعلى رقم في العدد (مثلًا 8 من 6–8)، زِد 2.5 كغ المرة الجاية.</li>
+        <li><b>الأسابيع 4 و8 و12 خفيفة:</b> مجموعة أقل بكل تمرين وجولات أقل. التطبيق يغيّرها لك.</li>
+        <li><b>المشي:</b> 8–10 آلاف خطوة كل يوم.</li>
+        <li><b>النوم:</b> 7–9 ساعات.</li>
+        <li><b>إذا فاتك يوم:</b> كمّل من اليوم اللي بعده، ولا تعوّض بيومين بيوم واحد.</li>
+      </ol>
+    </div>
+    <div class="card">
+      <h3>المراحل</h3>
+      <div class="phases" id="phases"></div>
+    </div>
+  </section>
+
+  <!-- LOG -->
+  <section class="panel" id="p-log">
+    <h2 style="margin:10px 0">قياساتي</h2>
+    <div class="card">
+      <h3>قياس أسبوعي <small class="muted">(نفس اليوم والوقت، صباحًا قبل الأكل)</small></h3>
+      <div class="form">
+        <label class="full">التاريخ<input type="date" id="lDate"></label>
+        <label>الوزن (كغ)<input type="number" step="0.1" id="lW" inputmode="decimal"></label>
+        <label>البطن (سم)<input type="number" step="0.5" id="lWaist" inputmode="decimal" placeholder="عند السرة"></label>
+        <label>الفخذ (سم)<input type="number" step="0.5" id="lThigh" inputmode="decimal" placeholder="أعرض نقطة"></label>
+        <label>الذراع (سم)<input type="number" step="0.5" id="lArm" inputmode="decimal"></label>
+        <label>المؤخرة (سم)<input type="number" step="0.5" id="lHip" inputmode="decimal"></label>
+        <label>الكتف (سم)<input type="number" step="0.5" id="lSh" inputmode="decimal"></label>
+        <label>نسبة الدهون % (اختياري)<input type="number" step="0.1" id="lBf" inputmode="decimal"></label>
+        <button class="btn red full" id="lAdd">احفظ</button>
+      </div>
+    </div>
+    <div class="card">
+      <h3>أهدافي</h3>
+      <div class="form">
+        <label>الوزن المستهدف (كغ)<input type="number" step="0.1" id="gW" inputmode="decimal"></label>
+        <label>أقل وزن بدون دهون أقبله (كغ)<input type="number" step="0.1" id="gLean" inputmode="decimal"></label>
+      </div>
+      <div class="kpis" id="kpis"></div>
+      <div class="chart" id="chartBox"><svg id="chart" viewBox="0 0 600 260"></svg></div>
+      <div class="alert" id="alert"></div>
+      <div class="logl" id="logBody"></div>
+    </div>
+    <div class="card">
+      <h3>اختبارات اللياقة <small class="muted">(الأسبوع 1، 4، 8، 12)</small></h3>
+      <p style="font-size:14px;color:#cfc9bb">هذه تقيس لياقتك العامة: القفز، قوة الجزء العلوي، الجذع، والنَّفَس. اعملها ببداية يوم الرجلين.</p>
+      <table class="tests" id="tests"></table>
+    </div>
+    <div class="card">
+      <h3>نسخة احتياطية</h3>
+      <p style="font-size:14px;color:#cfc9bb">كل شي ينحفظ وحده على هذا الجهاز. بس إذا مسحت التطبيق أو بدّلت الموبايل تروح البيانات، فانسخ بياناتك كل أسبوع واحتفظ بيها بالملاحظات. وإذا صار أي شي، الصقها هنا واضغط «رجّع».</p>
+      <textarea id="bkTxt" rows="3" style="width:100%;background:var(--bg);color:var(--text);border:1px solid #44464d;border-radius:8px;padding:8px;font-size:12px;direction:ltr" placeholder="النسخة الاحتياطية تطلع هنا"></textarea>
+      <div style="display:flex;gap:8px;margin-top:8px"><button class="btn red" id="bkCopy">انسخ بياناتي</button><button class="btn" id="bkRestore">رجّع من النص</button></div>
+      <div id="bkMsg" style="font-size:13px;color:var(--muted);margin-top:6px"></div>
+    </div>
+  </section>
+
+  <!-- WHY -->
+  <section class="panel" id="p-why">
+    <h2 style="margin:10px 0">ليش البرنامج هيك؟</h2>
+    <p class="muted" style="font-size:14px;margin-bottom:10px">كل قرار ومصدره. الأرقام بين [ ] هي المصادر أسفل الصفحة.</p>
+    <div id="sci"></div>
+    <ol class="refs" id="refs"></ol>
+    <footer>برنامج تمرين فقط، بدون خطة أكل. إذا عندك مشكلة قلب أو ضغط أو إصابة، راجع طبيبًا قبل البدء. أوقف التمرين إذا حسّيت بألم في الصدر أو دوخة أو ألم حاد في مفصل. كل بياناتك محفوظة على هذا الجهاز فقط.</footer>
+  </section>
+</div>
+
+<nav class="tabs">
+  <button data-p="today" class="on"><span>●</span>اليوم</button>
+  <button data-p="week"><span>▦</span>الأسبوع</button>
+  <button data-p="log"><span>↗</span>قياساتي</button>
+  <button data-p="why"><span>?</span>ليش؟</button>
+</nav>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="restbar" id="restbar"><div style="font-size:13px;font-weight:700">راحة</div><div class="t" id="restT">0:00</div><button id="restPlus">+15</button><button id="restSkip">تخطَّ</button></div>
+
+<div class="ov" id="ov" role="dialog" aria-label="المؤقت">
+  <button class="x" id="ovClose">✕ إغلاق</button>
+  <div class="ttl" id="ovTitle"></div>
+  <div class="ph" id="ovPh">جاهز</div>
+  <div class="clk" id="ovClk">0:00</div>
+  <div class="bar"><i id="ovBar"></i></div>
+  <div class="rd" id="ovRd"></div>
+  <div class="lbl" id="ovLbl"></div>
+  <div class="ctl"><button id="ovGo" style="background:var(--red);color:#fff">▶ ابدأ</button><button id="ovSound" style="background:#2b2d33;color:var(--text)">🔊</button></div>
+</div>
+
+<script>
+var BOOT=true;
+/* ---------- helpers ---------- */
+const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}if(k!=='p4.cover'&&typeof markDirty==='function')markDirty()}};
+const $=s=>document.querySelector(s);
+const L=x=>'<span dir="ltr" style="unicode-bidi:isolate">'+x+'</span>';
+const fmt=s=>{s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const fmtRest=s=>s>=60?(s%60?(s/60).toFixed(1).replace('.0','')+' د':(s/60)+' د'):s+' ث';
+
+/* ---------- week logic ---------- */
+const LIGHT=[4,8,12];
+const isLight=w=>LIGHT.includes(w);
+const byWeek=arr=>w=>arr[w-1];
+const R={
+ bagHard:byWeek([6,7,8,5,8,9,10,6,10,10,10,6]),
+ bagTech:byWeek([5,6,6,4,6,7,7,5,8,8,8,5]),
+ laps:byWeek([3,3,4,2,4,4,5,3,5,5,5,3]),
+ fin:byWeek([6,6,8,0,8,8,10,0,10,10,10,0]),
+ tabata:byWeek([2,3,3,2,3,4,4,2,4,4,4,2])
+};
+const STATIONS=['Dumbbell Thruster','Push-Up','Dumbbell Row','Squat (or Jump Squat)','Plank Shoulder Taps'];
+const TABATA=['Jump Rope (or High Knees)','Kettlebell / Dumbbell Swing','Step-Back Burpee','Fast Shadowboxing'];
+const COMBOS=[['1-2','جاب، كروس'],['1-1-2','جاب، جاب، كروس'],['1-2-3','جاب، كروس، هوك'],['2-3-2','كروس، هوك، كروس'],['1-2-5-2','جاب، كروس، أبركت، كروس'],['3-2','هوك، كروس'],['1-2-3-2','جاب، كروس، هوك، كروس'],['5-6','أبركت، أبركت'],['1 + رجوع','جاب ثم خطوة للخلف'],['2-3-4','كروس، هوك، هوك'],['1-2 + ميلان','جاب، كروس، ميل للجانب'],['صدّ + 2','صدّ ثم كروس'],['سريع!','لكمات مستقيمة بدون توقف']];
+
+/* ---------- program ----------
+ item types: ex (sets/reps, weight), info (text line), timer (button) */
+const WARM_GYM={title:'إحماء',time:'8 د',items:[
+ {info:'5 دقائق دراجة أو مشي سريع.'},
+ {info:'أول تمرين: مجموعتين خفيفتين قبل وزن التمرين (مثلًا: البار وحده × 10، ثم نصف الوزن × 5).'}]};
+const DAYS=[
+ {d:'u',ab:'',type:'gym',title:'قاعة: الجزء العلوي',goal:'صدر، ظهر، أكتاف، ذراعين. الأوزان الثقيلة للأعلى.',min:70,blocks:w=>[WARM_GYM,
+  {title:'التمارين',time:'60 د',items:[
+   {n:'Barbell Bench Press',how:'كتفاك للخلف، انزل البار للصدر بهدوء وادفع.',alt:'Dumbbell Bench Press',s:4,r:'6–8',rest:150,wt:1},
+   {n:'Pull-Up',how:'اسحب صدرك نحو البار.',alt:'Lat Pulldown',s:4,r:'6–10',rest:120,wt:1},
+   {n:'Incline Dumbbell Press',how:'المقعد على ميل خفيف، انزل ببطء.',alt:'Chest Press Machine',s:3,r:'8–12',rest:90,wt:1},
+   {n:'Barbell / Dumbbell Row',how:'اسحب بمرفقك نحو الورك، وظهرك ثابت.',alt:'Machine Row',s:4,r:'8–10',rest:90,wt:1},
+   {n:'Seated Dumbbell Shoulder Press',how:'ظهرك ملتصق بالمقعد.',alt:'Shoulder Press Machine',s:3,r:'8–10',rest:90,wt:1},
+   {n:'Lateral Raise',how:'وزن خفيف، ارفع حتى مستوى الكتف.',alt:'Cable Lateral Raise',s:4,r:'12–15',rest:60,wt:1},
+   {n:'Biceps Curl',how:'بدون مرجحة.',alt:'Barbell Curl / Cable Curl',s:3,r:'10–12',rest:60,wt:1},
+   {n:'Triceps Pushdown',how:'المرفق ثابت بجانب جسمك.',alt:'Dumbbell Overhead Triceps Extension',s:3,r:'10–15',rest:60,wt:1}]},
+  {title:'تهدئة',time:'5 د',items:[{info:'إطالة: الصدر، الكتف، الظهر.'}]}]},
+{d:'الاثنين',ab:'اثنين',type:'bag',title:'كيس: تقنية',goal:'تحسين اللكمات والحركة والدفاع، بتعب متوسط.',min:50,blocks:w=>[
+  {title:'إحماء',time:'8 د',items:[{info:'5 دقائق حبل.'},{info:'دورتين بدون كيس (ملاكمة بالهواء) 2 دقيقة.'}]},
+  {title:'حركة وتحكم بالجسم',time:'10 د',note:'تمارين تقوي التحكم بالجسم وتجهزك لحركات صعبة مثل القفز واللفّات.',items:[
+   {n:'Bear Crawl',how:'على يديك وقدميك والركبتان قريبتان من الأرض.',s:3,r:'15 متر',rest:45},
+   {n:'Forward & Backward Roll',how:'على الكتف وليس الرقبة.',s:3,r:'5',rest:45},
+   {n:'Wall Handstand (chest to wall)',how:'ابدأ بمدة قصيرة.',s:3,r:'15–30 ث',rest:60}]},
+  {title:'الكيس',time:R.bagTech(w)*4+' د',note:`${L(R.bagTech(w))} جولات × 3 دقائق، دقيقة راحة. بتعب متوسط. ركّز كل جولة على شيء واحد: الجاب، أو الحركة حول الكيس، أو الدفاع بعد اللكمات. المؤقت يكتب لك تركيبات لكمات.`,items:[],timer:{title:'كيس: تقنية',work:180,rest:60,rounds:R.bagTech(w),labels:'combos',cls:'y'}},
+  {title:'تهدئة',time:'5 د',items:[{info:'إطالة: الكتف، الصدر، الورك.'}]}]},
+ {d:'l',ab:'',type:'gym',title:'قاعة: الرجلين + قفز',goal:'قوة الرجلين اللي تجي منها اللكمة والقفزة، بحجم يحافظ على عضل الفخذ بدون ما يكبّره.',min:65,blocks:w=>[
+  {title:'إحماء',time:'8 د',items:[{info:'5 دقائق دراجة أو مشي سريع، و10 سكوات بوزن الجسم.'},...(w===1||isLight(w)?[{info:'<b>هذا أسبوع اختبار:</b> اعمل اختبارات اللياقة الآن (في «قياساتي»).'}]:[])]},
+  {title:'قفز قبل الحديد',time:'10 د',note:'وأنت مرتاح. أعلى جهد بكل قفزة، وراحة كاملة. إذا قلّ ارتفاعك، أوقف.',items:[
+   {n:'Broad Jump',how:'أرجح ذراعيك واقفز لأبعد مسافة، وثبّت قدميك عند الهبوط.',s:isLight(w)?2:3,r:'3',rest:75},
+   {n:'Box Jump',how:'اصعد بالقفز وانزل مشيًا.',s:isLight(w)?2:3,r:'3',rest:75}]},
+  {title:'التمارين',time:'45 د',items:[
+   {n:'Back Squat',how:'انزل حتى يصير فخذك موازيًا للأرض، واصعد بقوة.',alt:'Smith Machine Squat / Hack Squat',s:4,r:'5–8',rest:150,wt:1},
+   {n:'Barbell Romanian Deadlift',how:'ادفع الورك للخلف وظهرك مستقيم، والبار قريب من رجليك.',alt:'Dumbbell Romanian Deadlift',s:3,r:'6–10',rest:120,wt:1},
+   {n:'Leg Press',how:'انزل عميقًا بدون ما يرتفع ظهرك عن المقعد.',alt:'Dumbbell Lunges',s:4,r:'10–12',rest:90,wt:1},
+   {n:'Leg Curl',how:'انزل ببطء.',alt:'Glute Bridge',s:3,r:'10–12',rest:60,wt:1},
+   {n:'Hanging Leg Raise',how:'لفّ حوضك للأعلى بدون مرجحة.',alt:'Cable Crunch',s:3,r:'10–15',rest:60,wt:0}]},
+  {title:'تهدئة',time:'5 د',items:[{info:'إطالة: الفخذ، الورك، خلفية الفخذ.'}]}]},
+{d:'الأربعاء',ab:'أربعاء',type:'bag',title:'كيس: جولات قوية',goal:'نَفَس الملاكم: قوة وسرعة تحت التعب.',min:45,blocks:w=>[
+  {title:'إحماء',time:'8 د',items:[{info:'5 دقائق حبل.'},{info:'جولتين خفيفتين على الكيس.'}]},
+  {title:'الجولات القوية',time:R.bagHard(w)*3+' د',note:`${L(R.bagHard(w))} جولات × 2 دقيقة، دقيقة راحة. داخل كل جولة: 20 ثانية بكل قوتك، ثم 20 ثانية أهدأ، وكرّر. آخر 10 ثواني: كل ما عندك.`,items:[],timer:{title:'كيس: جولات قوية',work:120,rest:60,rounds:R.bagHard(w),labels:'combos',cls:'y'}},
+  {title:'جولات هادئة',time:'12 د',note:`${L(3)} جولات × 3 دقائق بسرعة تقدر تتكلم فيها.`,items:[],timer:{title:'جولات هادئة',work:180,rest:60,rounds:3,labels:'combos',cls:'y'}},
+  {title:'تهدئة',time:'5 د',items:[{info:'مشي هادئ ثم إطالة.'}]}]},
+ {d:'f',ab:'',type:'gym',title:'قاعة: الجسم كله',goal:'المرة الثانية بالأسبوع للصدر والظهر والأكتاف، مع ديدلفت. أوزان أخف شوية وراحة أقصر.',min:60,blocks:w=>[WARM_GYM,
+  {title:'التمارين',time:'50 د',items:[
+   {n:'Deadlift',how:'ظهرك مستقيم، ادفع الأرض برجليك، وقف مستقيمًا في الأعلى.',alt:'Trap Bar Deadlift',s:3,r:'4–6',rest:180,wt:1},
+   {n:'Dumbbell Bench Press',how:'انزل الدمبل ببطء لجانب الصدر وادفع.',alt:'Chest Press Machine',s:3,r:'8–12',rest:90,wt:1},
+   {n:'Lat Pulldown',how:'اسحب للصدر وكتفك للأسفل.',alt:'Pull-Up',s:3,r:'8–12',rest:90,wt:1},
+   {n:'Cable Fly / Pec Deck',how:'حركة واسعة وبطيئة.',alt:'Dumbbell Fly',s:3,r:'12–15',rest:60,wt:1},
+   {n:'Seated Cable Row',how:'صدرك مرفوع، اسحب للبطن.',alt:'Machine Row',s:3,r:'10–12',rest:60,wt:1},
+   {n:'Face Pull',how:'اسحب نحو جبهتك. يحمي الكتف.',alt:'Dumbbell Rear Delt Fly',s:3,r:'12–15',rest:60,wt:1},
+   {n:'Lateral Raise',how:'وزن خفيف، ارفع حتى مستوى الكتف.',alt:'Cable Lateral Raise',s:3,r:'12–15',rest:60,wt:1},
+   {n:'Neck Training (4-way)',how:'بمنشفة أو مطاط: أمام، خلف، يمين، يسار. بطيء وبدون ألم.',s:2,r:'15 لكل جهة',rest:45}]},
+  {title:'تهدئة',time:'5 د',items:[{info:'إطالة: خلفية الفخذ، الظهر، الصدر.'}]}]},
+{d:'الأحد',ab:'أحد',get type(){return week<=4?'easy':'hiit'},get title(){return week<=4?'تحمّل هادئ (HIIT يبدأ بالأسبوع 5)':'HIIT: دائرة الجسم كله'},get goal(){return week<=4?'تبني نَفَس طويل وتتعود على الحمل بدون إرهاق. بالأسبوع 5 يتحول لدائرة HIIT.':'نَفَس وتحمّل للجسم كله. بدمبل خفيف ووزن الجسم.'},get min(){return week<=4?50:45},blocks:w=>w<=4?[
+  {title:'إحماء',time:'5 د',items:[{info:'مشي عادي 5 دقائق.'}]},
+  {title:'تحمّل هادئ',time:'35–40 د',note:'اختار واحد: مشي سريع على مرتفع، أو دراجة، أو جولات كيس هادئة. السرعة: تقدر تتكلم بجمل كاملة بس تحس إنك تتمرن.',items:[{info:'مشي سريع على مرتفع أو دراجة: 35–40 دقيقة متواصلة.'},{info:`أو جولات كيس هادئة: ${L('8 × 3 دقائق')}، راحة 45 ثانية.`}],timer:{title:'جولات كيس هادئة',work:180,rest:45,rounds:8,labels:'combos',cls:'y'}},
+  {title:'حركة',time:'10 د',items:[{info:'إطالة الورك والصدر والكتف، و3 × 20 ثانية Hollow Hold.'}]}]:[
+  {title:'إحماء',time:'7 د',items:[{info:'3 دقائق حبل أو مشي سريع.'},{info:'10 سكوات + 10 ضغط + 10 تجديف بدمبل خفيف.'}]},
+  {title:'الدائرة',time:R.laps(w)*6+' د',note:`${L(R.laps(w))} لفّات. كل لفّة: 5 تمارين، 40 ثانية شغل و20 ثانية راحة. المؤقت يكتب لك اسم التمرين. الدمبل خفيف: تقدر تكمل 40 ثانية بدون توقف.`,items:STATIONS.map((s,i)=>({info:`${i+1}. <bdi dir="ltr">${s}</bdi>`})),
+   timer:{title:'الدائرة',work:40,rest:20,rounds:R.laps(w)*5,labels:'stations',cls:'o'}},
+  ...(R.fin(w)?[{title:'الإنهاء',time:R.fin(w)+' د',note:`${L(R.fin(w))} مرات: 20 ثانية بأقصى سرعة، 40 ثانية هادئ. على دراجة، أو حبل، أو لكمات بالهواء.`,items:[],timer:{title:'الإنهاء',work:20,rest:40,rounds:R.fin(w),labels:'none',cls:'o'}}]:[]),
+  {title:'تهدئة',time:'5 د',items:[{info:'مشي هادئ ثم إطالة.'}]}]},
+{d:'الجمعة',ab:'جمعة',type:'rest',title:'راحة',goal:'الجسم يتحسن وهو يرتاح.',min:0,blocks:w=>[
+  {title:'اليوم',items:[{info:'مشي 30–45 دقيقة (اختياري).'},{info:'إطالة 10 دقائق.'},{info:'نوم 7–9 ساعات.'},...(w>=5?[{info:'<b>اختياري من الأسبوع 5:</b> إذا ركبك مرتاحة، دقيقة جري ودقيقتين مشي × 8 بدل المشي.'}]:[])]}]}
+];
+const TYPE={gym:['قاعة','#e2321f','t-gym'],hiit:['HIIT','#ff8a3d','t-hiit'],bag:['كيس','#c99a12','t-bag'],rest:['راحة','#5f8f4c','t-rest'],easy:['تحمّل','#3a8fd0','t-easy']};
+
+/* ---------- state ---------- */
+const START='2026-12-19';
+const WD=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'],WDA=['أحد','اثنين','ثلاثاء','أربعاء','خميس','جمعة','سبت'];
+const sd=new Date(START+'T00:00:00'),SW=sd.getDay();
+const dName=i=>WD[(SW+i)%7],dAb=i=>WDA[(SW+i)%7];
+const nowD=new Date();nowD.setHours(0,0,0,0);const DIFF=Math.round((nowD-sd)/864e5);
+const todayIdx=((DIFF%7)+7)%7;
+function dateOf(w,i){const d=new Date(sd);d.setDate(d.getDate()+(w-1)*7+i);return d.toLocaleDateString('ar-IQ-u-nu-latn',{day:'numeric',month:'short'})}
+if(store.get('p4.startv','')!==START){POS0(1);}
+/* ---------- migrate saved weights from old Arabic exercise names ---------- */
+const OLDN={"قفز طويل للأمام":"Broad Jump","سكوات":"Back Squat","بنش برس":"Barbell Bench Press","ليغ برس":"Leg Press","ضغط مائل بالدمبل":"Incline Dumbbell Press","ضغط أكتاف بالدمبل جالسًا":"Seated Dumbbell Shoulder Press","تفتيح صدر":"Cable Fly / Pec Deck","رفرفة جانبية":"Lateral Raise","باي سبس":"Biceps Curl","ديدلفت":"Deadlift","عقلة":"Pull-Up","تجديف بالبار أو الدمبل":"Barbell / Dumbbell Row","رفعة رومانية بالدمبل":"Dumbbell Romanian Deadlift","ثني الرجل بالجهاز":"Leg Curl","سحب الحبل للوجه":"Face Pull","تراي سبس بالكيبل":"Triceps Pushdown","رقبة":"Neck Training (4-way)"};
+function migrate(){let ch=false;const w=store.get('p4.wt',{});Object.keys(w).forEach(k=>{if(!k.includes('|'))return;const n=k.split('|')[1];const nk=OLDN[n]||n;if(!w[nk])w[nk]=w[k];delete w[k];ch=true});if(ch)store.set('p4.wt',w);
+ if(!store.get('p4.mig1',false)){const c=store.get('p4.chk.1.0',null);if(c&&c['1-1']){delete c['1-0'];delete c['1-1'];store.set('p4.chk.1.0',c)}store.set('p4.mig1',true)}}
+migrate();
+
+function POS0(ts){try{Object.keys(localStorage).filter(k=>k.startsWith('p4.chk.')).forEach(k=>localStorage.removeItem(k));localStorage.setItem('p4.done','{}');localStorage.setItem('p4.pos',JSON.stringify({w:1,d:0}));localStorage.setItem('p4.week','1');localStorage.setItem('p4.startv',JSON.stringify(START));localStorage.setItem('p4.ts',String(ts))}catch(e){}}
+let POS=store.get('p4.pos',null);let day=POS?POS.d:todayIdx, week=POS?POS.w:store.get('p4.week',1);
+let DONE=store.get('p4.done',{});const dk=(w,d)=>w+'.'+d;
+const chkKey=()=>`p4.chk.${week}.${day}`;
+
+/* ---------- render today ---------- */
+function renderPick(){
+ $('#daypick').innerHTML=DAYS.map((d,i)=>`<button class="${i===day?'on':''} ${i===todayIdx?'today':''} ${DONE[dk(week,i)]?'dn':''}" data-i="${i}"><b>${DONE[dk(week,i)]?'✓ ':''}${dAb(i)}</b><i class="${TYPE[d.type][2]}">${TYPE[d.type][0]}</i></button>`).join('');
+ document.querySelectorAll('#daypick button').forEach(b=>b.onclick=()=>{day=+b.dataset.i;renderAll()});
+ $('#wkNum').textContent=week;
+ $('#wkType').innerHTML=week===12?'<span class="pill test">اختبار + خفيف</span>':isLight(week)?'<span class="pill light">خفيف</span>':'<span class="pill norm">عادي</span>';
+}
+let BLOCKS=[];
+function renderDay(){
+ const D=DAYS[day];BLOCKS=D.blocks(week);const chk=store.get(chkKey(),{}),wts=store.get('p4.wt',{});
+ let h=`<div class="dayhead"><span class="tag" style="background:${TYPE[D.type][1]}">${TYPE[D.type][0]}</span><h2>${dName(day)}: ${D.title}</h2><div style="font-size:13px;color:#555;margin-top:2px">اليوم ${(week-1)*7+day+1} من 84 · ${dateOf(week,day)}</div><p>${D.goal}</p>${D.min?`<div class="meta"><span>⏱ حوالي ${D.min} دقيقة</span>${isLight(week)?'<span>أسبوع خفيف: مجموعات وجولات أقل</span>':''}</div><div class="prog"><i id="prog"></i></div>`:''}</div>`;
+ BLOCKS.forEach((B,bi)=>{
+  h+=`<div class="block"><div class="bh"><h3>${B.title}</h3>${B.time?`<small>${B.time}</small>`:''}</div>`;
+  if(B.note)h+=`<div class="bnote">${B.note}</div>`;
+  const infos=B.items.filter(x=>x.info),exs=B.items.filter(x=>x.n);
+  if(infos.length)h+=`<ul class="list">${infos.map(x=>`<li>${x.info}</li>`).join('')}</ul>`;
+  exs.forEach((e,ei)=>{
+   const id=`${bi}-${ei}`,sets=(D.type==='gym'&&isLight(week))?Math.max(2,e.s-1):e.s,done=(chk[id]||[]).filter(Boolean).length>=sets;
+   h+=`<div class="ex ${done?'done':''}" id="ex${id}"><div class="exn"><span class="k">${String(ei+1).padStart(2,'0')}</span><bdi dir="ltr">${e.n}</bdi></div><div class="how">${e.how}</div>${e.alt?`<div class="alt">إذا الجهاز مشغول أو ما موجود: <bdi dir="ltr">${e.alt}</bdi></div>`:''}
+   <div class="rx"><span><b>${sets}</b> مجموعات</span><span><b>${L(e.r)}</b> ${/[ثم]|لكل/.test(e.r)?'':'تكرار'}</span><span>راحة <b>${L(e.rest>=60?+(e.rest/60).toFixed(1):e.rest)}</b> ${e.rest>=60?'دقيقة':'ثانية'}</span></div>
+   <div class="setrow"><div class="sets">${Array.from({length:sets},(_,s)=>`<button class="${(chk[id]||[])[s]?'on':''}" data-id="${id}" data-s="${s}" data-rest="${e.rest}" data-sets="${sets}" aria-label="مجموعة ${s+1}">${s+1}</button>`).join('')}</div>${e.wt?`<label class="wt">الوزن<input type="number" inputmode="decimal" step="0.5" data-w="${e.n}" value="${wts[e.n]||''}" placeholder="كغ"></label>`:''}</div></div>`;
+  });
+  if(B.timer)h+=`<button class="tbtn ${B.timer.cls||''}" data-t="${bi}">⏱ شغّل مؤقت ${B.timer.title}</button>`;
+  h+='</div>';
+ });
+ const isDone=!!DONE[dk(week,day)],isPos=POS&&POS.w===week&&POS.d===day;
+ h+=`<div class="finish ${isDone?'ok':''}" id="finishBox">${isDone?`<div><b>✓ خلّصت هذا التمرين</b><span>${nextLabel()}</span></div><button class="btn" id="goNext">روح للتالي ←</button>`:`<div><b>${D.type==='rest'?'خلّصت يوم الراحة؟':'خلّصت التمرين؟'}</b><span>${nextLabel()}</span></div><button class="btn red" id="finishBtn">خلّصت ✓</button>`}</div>`;
+ if(D.type!=='rest')h+=`<div style="display:flex;gap:10px;margin:6px 0 20px"><button class="btn" id="resetDay">مسح علامات اليوم</button></div>`;
+ $('#dayView').innerHTML=h;
+ document.querySelectorAll('.sets button').forEach(b=>b.onclick=()=>{
+  const c=store.get(chkKey(),{}),id=b.dataset.id,s=+b.dataset.s;c[id]=c[id]||[];c[id][s]=!c[id][s];store.set(chkKey(),c);b.classList.toggle('on',c[id][s]);
+  const n=c[id].filter(Boolean).length;$('#ex'+id).classList.toggle('done',n>=+b.dataset.sets);
+  if(c[id][s]&&n<+b.dataset.sets)startRest(+b.dataset.rest);updateProg();checkAllDone()});
+ document.querySelectorAll('[data-w]').forEach(i=>i.oninput=()=>{const w=store.get('p4.wt',{});w[i.dataset.w]=i.value;store.set('p4.wt',w)});
+ document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>openTimer(BLOCKS[+b.dataset.t].timer));
+ const r=$('#resetDay');if(r)r.onclick=()=>{store.set(chkKey(),{});delete DONE[dk(week,day)];store.set('p4.done',DONE);renderAll()};
+ const fb=$('#finishBtn');if(fb)fb.onclick=finishDay;const gn=$('#goNext');if(gn)gn.onclick=()=>goNext(true);
+ updateProg();
+}
+function nextOf(w,d){return d<6?{w,d:d+1}:(w<12?{w:w+1,d:0}:null)}
+function nextLabel(){const n=nextOf(week,day);if(!n)return 'هذا آخر يوم بالبرنامج.';const D=DAYS[n.d];return `التالي: ${dName(n.d)}${n.w!==week?' (الأسبوع '+n.w+')':''} — ${D.title}`}
+function goNext(scroll){const n=nextOf(week,day);if(!n){toast('🏆 خلّصت الـ 12 أسبوع كاملة! روح لـ«قياساتي» وقارن اختباراتك.');return}week=n.w;day=n.d;POS={w:week,d:day};store.set('p4.pos',POS);store.set('p4.week',week);renderAll();if(scroll)window.scrollTo({top:0,behavior:'smooth'})}
+function finishDay(){DONE[dk(week,day)]=true;store.set('p4.done',DONE);hideToast();const fin=dName(day);goNext(true);toast(`عاشت إيدك 💪 خلّصت ${fin}. هذا تمرينك الجاي.`)}
+function checkAllDone(){const a=document.querySelectorAll('.sets button').length,o=document.querySelectorAll('.sets button.on').length;if(a&&a===o&&!DONE[dk(week,day)]){toast('خلّصت كل المجموعات 🔥 جاهز للتمرين الجاي؟',true)}}
+let toastT;function toast(msg,withBtn){const t=$('#toast');t.innerHTML=`<span>${msg}</span>${withBtn?'<button id="toastGo">التالي ←</button>':''}`;t.classList.add('on');const g=$('#toastGo');if(g)g.onclick=finishDay;clearTimeout(toastT);if(!withBtn)toastT=setTimeout(hideToast,3500)}
+function hideToast(){const t=$('#toast');if(t)t.classList.remove('on')}
+function updateProg(){const p=$('#prog');if(!p)return;const a=document.querySelectorAll('.sets button').length,o=document.querySelectorAll('.sets button.on').length;p.style.width=(a?o/a*100:0)+'%'}
+$('#wkMinus').onclick=()=>{if(week>1){week--;store.set('p4.week',week);renderAll()}};
+$('#wkPlus').onclick=()=>{if(week<12){week++;store.set('p4.week',week);renderAll()}};
+
+/* ---------- sound ---------- */
+let AC,sound=store.get('p4.sound',true);
+function beep(f=880,d=.18,v=.22){if(!sound)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const o=AC.createOscillator(),g=AC.createGain();o.type='square';o.frequency.value=f;g.gain.setValueAtTime(v,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
+const bell=()=>{beep(660,.35);setTimeout(()=>beep(990,.5),180)};
+const vib=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+
+/* ---------- rest ---------- */
+let restEnd=0,restInt=null,restL=-1;
+function startRest(sec){restEnd=Date.now()+sec*1000;$('#restbar').classList.add('on');clearInterval(restInt);
+ restInt=setInterval(()=>{const l=(restEnd-Date.now())/1000;$('#restT').textContent=fmt(l);if(l<=3.05&&l>0&&Math.ceil(l)!==restL){restL=Math.ceil(l);beep(700,.1)}
+  if(l<=0){clearInterval(restInt);$('#restT').textContent='يلّا';bell();vib([200,100,200]);setTimeout(()=>$('#restbar').classList.remove('on'),3000)}},200)}
+$('#restPlus').onclick=()=>restEnd+=15000;$('#restSkip').onclick=()=>{clearInterval(restInt);$('#restbar').classList.remove('on')};
+
+/* ---------- timer overlay ---------- */
+let TM=null,wake=null;
+function openTimer(cfg){
+ const ph=[{t:'prep',d:10,lab:''}];const blocks=cfg.blocks||1;
+ for(let b=0;b<blocks;b++){for(let r=1;r<=cfg.rounds;r++){ph.push({t:'work',d:cfg.work,r,b});if(r<cfg.rounds)ph.push({t:'rest',d:cfg.rest,r,b})}if(b<blocks-1)ph.push({t:'rest',d:60,r:cfg.rounds,b,between:true})}
+ TM={cfg,ph,i:0,run:false,remain:10,end:0,ls:-1,next:0};
+ $('#ovTitle').textContent=cfg.title;$('#ov').classList.add('on');$('#ovGo').textContent='▶ ابدأ';paint(10);
+ try{history.pushState({ov:1},'')}catch(e){}
+}
+function closeTimer(){if(TM){clearInterval(TM.int)}TM=null;$('#ov').classList.remove('on');try{wake&&wake.release()}catch(e){}}
+function label(p){const c=TM.cfg;
+ if(p.t==='prep')return '<span>استعد</span>';
+ if(c.labels==='stations'){const s=p.t==='work'?STATIONS[(p.r-1)%5]:STATIONS[p.r%5];return p.t==='work'?`<b>${(p.r-1)%5+1}</b><span>${s}</span>`:`<span>التالي: ${s}</span>`}
+ if(c.labels==='tabata'){const s=TABATA[p.b%4];return p.between?`<span>الكتلة التالية: ${TABATA[(p.b+1)%4]}</span>`:`<span>${s}</span>`}
+ return '';
+}
+function paint(left){const p=TM.ph[TM.i];const ov=$('#ov');ov.classList.remove('work','rest','prep');ov.classList.add(p.t);
+ $('#ovPh').textContent=p.t==='work'?'اشتغل':p.t==='rest'?(p.between?'راحة بين الكتل':'راحة'):'استعد';
+ $('#ovClk').textContent=fmt(left);$('#ovBar').style.width=(100-left/p.d*100)+'%';
+ const c=TM.cfg;$('#ovRd').textContent=p.t==='prep'?'':(c.blocks?`الكتلة ${p.b+1} من ${c.blocks} · `:'')+`الجولة ${p.r} من ${c.rounds}`;
+ if(c.labels!=='combos'||p.t!=='work')$('#ovLbl').innerHTML=label(p);
+}
+function tick(){const p=TM.ph[TM.i],left=(TM.end-Date.now())/1000;paint(left);const s=Math.ceil(left);
+ if(s!==TM.ls){TM.ls=s;if(s<=3&&s>0)beep(p.t==='work'?520:760,.12);if(p.t==='work'&&s===10&&p.d>=60){beep(1200,.08);setTimeout(()=>beep(1200,.08),140);$('#ovLbl').innerHTML='<b>آخر 10 ثواني</b><span>كل ما عندك</span>'}}
+ if(TM.cfg.labels==='combos'&&p.t==='work'&&Date.now()>=TM.next&&left>11){const c=COMBOS[Math.floor(Math.random()*COMBOS.length)];$('#ovLbl').innerHTML=`<b dir="ltr">${c[0]}</b><span>${c[1]}</span>`;TM.next=Date.now()+7000+Math.random()*3000}
+ if(left<=0){TM.i++;const n=TM.ph[TM.i];
+  if(!n){clearInterval(TM.int);TM.run=false;bell();setTimeout(bell,600);vib([300,150,300]);$('#ovPh').textContent='خلصت ✓';$('#ovClk').textContent='0:00';$('#ovLbl').innerHTML='<span>امشِ دقيقتين وتنفّس.</span>';$('#ovGo').textContent='↺ من جديد';TM.i=0;TM.remain=TM.ph[0].d;TM.done=true;return}
+  if(n.t==='work'){bell();vib(400)}else{beep(440,.4);vib([150,80,150]);if(TM.cfg.labels==='combos')$('#ovLbl').innerHTML='<span>تنفّس من الأنف.</span>'}
+  TM.remain=n.d;TM.end=Date.now()+n.d*1000;TM.ls=-1;TM.next=Date.now()+1500}}
+$('#ovGo').onclick=async()=>{if(!TM)return;
+ if(TM.done){TM.done=false}
+ if(!TM.run){TM.run=true;TM.end=Date.now()+TM.remain*1000;TM.next=Date.now()+1500;beep(880,.05,.05);$('#ovGo').textContent='❚❚ وقّف';clearInterval(TM.int);TM.int=setInterval(tick,100);try{if('wakeLock' in navigator)wake=await navigator.wakeLock.request('screen')}catch(e){}}
+ else{TM.run=false;clearInterval(TM.int);TM.remain=Math.max(0,(TM.end-Date.now())/1000);$('#ovGo').textContent='▶ كمّل'}};
+$('#ovClose').onclick=closeTimer;
+window.addEventListener('popstate',()=>{if($('#ov').classList.contains('on'))closeTimer()});
+$('#ovSound').onclick=()=>{sound=!sound;store.set('p4.sound',sound);$('#ovSound').textContent=sound?'🔊':'🔇'};
+$('#ovSound').textContent=sound?'🔊':'🔇';
+
+/* ---------- week tab ---------- */
+function renderWeekTab(){
+ $('#wtable').innerHTML=DAYS.map(D=>{const B=D.blocks(week);const main=B.filter(b=>!/إحماء|تهدئة/.test(b.title)).map(b=>b.title+(b.time?` (${b.time})`:'')).join('، ');
+  return `<tr><td>${dName(DAYS.indexOf(D))}<small class="${TYPE[D.type][2]}">${TYPE[D.type][0]}</small></td><td>${D.title}<small>${D.type==='rest'?'مشي، إطالة، نوم':main}</small></td><td class="num" style="font-size:20px;white-space:nowrap">${D.min?D.min+"'":'—'}</td></tr>`}).join('');
+ const P=[['1–3','بناء','اختر أوزانك وزدها تدريجيًا.',[1,2,3]],['4','خفيف','ارتاح. اختبر لياقتك.',[4]],['5–7','أثقل','أوزان أثقل وجولات أكثر.',[5,6,7]],['8','خفيف','ارتاح. اختبر لياقتك.',[8]],['9–11','الأقوى','أعلى أوزان وجولات.',[9,10,11]],['12','اختبار','قارن كل شيء بالأسبوع 1.',[12]]];
+ $('#phases').innerHTML=P.map(p=>`<div class="${p[3].includes(week)?'on':''}"><b>${L('أسبوع '+p[0])}: ${p[1]}</b>${p[2]}</div>`).join('');
+}
+
+/* ---------- log ---------- */
+const G=Object.assign({tw:'',lean:''},store.get('p4.goals',{}));
+$('#gW').value=G.tw;$('#gLean').value=G.lean;
+$('#gW').oninput=()=>{G.tw=parseFloat($('#gW').value)||'';store.set('p4.goals',G);renderLog()};
+$('#gLean').oninput=()=>{G.lean=parseFloat($('#gLean').value)||'';store.set('p4.goals',G);renderLog()};
+$('#lDate').valueAsDate=new Date();
+const DR=store.get('p4.draft',{});['lDate','lW','lWaist','lThigh','lArm','lHip','lSh','lBf'].forEach(id=>{if(DR[id])$('#'+id).value=DR[id];$('#'+id).addEventListener('input',()=>{const d=store.get('p4.draft',{});d[id]=$('#'+id).value;store.set('p4.draft',d)})});
+const getLog=()=>store.get('p4.body',store.get('iz2.body',[])).map(e=>({d:e.d,w:e.w,wa:e.wa??null,th:e.th??null,arm:e.arm??null,hip:e.hip??null,sh:e.sh??null,bf:e.bf??null})).sort((a,b)=>a.d.localeCompare(b.d));
+const lean=e=>e.bf?e.w*(1-e.bf/100):null;
+$('#lAdd').onclick=()=>{const d=$('#lDate').value,w=parseFloat($('#lW').value);if(!d||!(w>30)){$('#lW').focus();return}
+ const num=id=>{const v=parseFloat($('#'+id).value);return v>0?v:null};const bf=num('lBf');const L2=getLog().filter(x=>x.d!==d);L2.push({d,w,wa:num('lWaist'),th:num('lThigh'),arm:num('lArm'),hip:num('lHip'),sh:num('lSh'),bf:bf&&bf<70?bf:null});store.set('p4.body',L2);store.set('p4.draft',{});['lW','lWaist','lThigh','lArm','lHip','lSh','lBf'].forEach(i=>$('#'+i).value='');renderLog()};
+function renderLog(){
+ const Lg=getLog(),f=Lg[0],l=Lg[Lg.length-1],lb=Lg.filter(lean),lbl=lb[lb.length-1],minL=+G.lean||0;
+ const sign=v=>(v>0?'+':'')+v;
+ const k=[[l?l.w:'—','وزني الآن'],[Lg.length>1?sign(+(l.w-f.w).toFixed(1)):'—','التغيّر (كغ)'],[G.tw&&l?(+(l.w-G.tw).toFixed(1)>0?+(l.w-G.tw).toFixed(1):'✓'):'—','باقي للهدف (كغ)'],[Lg.filter(e=>e.wa).length>1?sign(+(Lg.filter(e=>e.wa).pop().wa-Lg.find(e=>e.wa).wa).toFixed(1)):'—','تغيّر البطن (سم)'],[Lg.filter(e=>e.th).length>1?sign(+(Lg.filter(e=>e.th).pop().th-Lg.find(e=>e.th).th).toFixed(1)):'—','تغيّر الفخذ (سم)'],[lbl?lean(lbl).toFixed(1):'—','بدون دهون (كغ)']];
+ $('#kpis').innerHTML=k.map(x=>`<div class="kpi"><b>${L(x[0])}</b><span>${x[1]}</span></div>`).join('');
+ const a=$('#alert');a.className='alert';
+ if(lbl&&minL){const v=lean(lbl);if(v<minL){a.className='alert on bad';a.innerHTML=`<b>انتبه:</b> وزنك بدون دهون (${v.toFixed(1)}) أقل من حدّك (${minL}). تأكد أن أوزانك بالقاعة ما نزلت، ونومك 7 ساعات على الأقل. خفّف HIIT أسبوعًا. أجهزة الدهون غير دقيقة، فاحكم على 3 قياسات.`}else{a.className='alert on ok';a.innerHTML=`<b>تمام:</b> وزنك بدون دهون فوق حدّك.`}}
+ if(Lg.length>1){const days=(new Date(l.d)-new Date(f.d))/864e5;if(days>=14&&(l.w-f.w)/(days/7)/f.w*100<-1.2){a.className='alert on bad';a.innerHTML+='<br><b>ملاحظة:</b> وزنك ينزل أسرع من 1% بالأسبوع، وهذا يزيد خسارة العضل.'}}
+ $('#logBody').innerHTML=Lg.slice().reverse().map(e=>{const f=[['الوزن',e.w,'كغ'],['البطن',e.wa,'سم'],['الفخذ',e.th,'سم'],['الذراع',e.arm,'سم'],['المؤخرة',e.hip,'سم'],['الكتف',e.sh,'سم'],['دهون',e.bf,'%'],['بدون دهون',lean(e)?lean(e).toFixed(1):null,'كغ']].filter(x=>x[1]!=null);return `<div class="le"><div class="lh"><b>${e.d}</b><button class="del" data-d="${e.d}" aria-label="حذف">✕</button></div><div class="lv">${f.map(x=>`<span>${x[0]} <b>${L(x[1])}</b> ${x[2]}</span>`).join('')}</div></div>`}).join('')||'<div class="muted" style="padding:10px 0">ما في قياسات. سجّل أول قياس.</div>';
+ document.querySelectorAll('.del').forEach(b=>b.onclick=()=>{store.set('p4.body',getLog().filter(x=>x.d!==b.dataset.d));renderLog()});
+ chart(Lg,minL);
+}
+function chart(Lg,minL){
+ const svg=$('#chart'),W=600,H=260,pl=40,pr=10,pt=14,pb=28;
+ if(Lg.length<2){svg.innerHTML=`<text x="300" y="130" fill="#9a968c" font-size="16" text-anchor="middle" font-family="sans-serif">سجّل قياسين ليظهر الرسم</text>`;return}
+ const vals=[...Lg.map(e=>e.w),...Lg.map(lean).filter(Boolean),...(minL?[minL]:[]),...(G.tw?[+G.tw]:[])];const mn=Math.floor(Math.min(...vals)-2),mx=Math.ceil(Math.max(...vals)+2);
+ const t0=+new Date(Lg[0].d),t1=+new Date(Lg[Lg.length-1].d)||t0+1;const X=d=>W-pr-((+new Date(d)-t0)/((t1-t0)||1))*(W-pl-pr),Y=v=>pt+(mx-v)/(mx-mn)*(H-pt-pb);
+ let g='';const st=Math.max(2,Math.ceil((mx-mn)/5));for(let v=Math.ceil(mn/st)*st;v<=mx;v+=st)g+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="#2b2d33"/><text x="${pl-6}" y="${Y(v)+4}" fill="#9a968c" font-size="12" text-anchor="end">${v}</text>`;
+ const hl=(v,c,t)=>`<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="${c}" stroke-dasharray="6 5"/><text x="${pl+4}" y="${Y(v)-5}" fill="${c}" font-size="12">${t}</text>`;
+ if(minL)g+=hl(minL,'#7fb069','حدّي '+minL);if(G.tw)g+=hl(+G.tw,'#f1c232','هدفي '+G.tw);
+ const ln=(p,c)=>p.length?`<polyline fill="none" stroke="${c}" stroke-width="3" points="${p.map(q=>q.join(',')).join(' ')}"/>`+p.map(q=>`<circle cx="${q[0]}" cy="${q[1]}" r="4" fill="${c}"/>`).join(''):'';
+ g+=ln(Lg.map(e=>[X(e.d),Y(e.w)]),'#ece7da')+ln(Lg.filter(lean).map(e=>[X(e.d),Y(lean(e))]),'#e2321f');
+ g+=`<text x="${W-pr}" y="${H-8}" fill="#9a968c" font-size="11" text-anchor="end">${Lg[0].d.slice(5)}</text><text x="${pl}" y="${H-8}" fill="#9a968c" font-size="11">${Lg[Lg.length-1].d.slice(5)}</text>`;
+ svg.innerHTML=g;
+}
+/* fitness tests */
+const TESTS=[['قفز طويل من الثبات (سم)','jump',1],['أكثر ضغط بدون توقف','push',1],['أكثر عقلة بدون توقف','pull',1],['بلانك (ثانية)','plank',1],['نبض الصباح وأنت مستلقٍ (أقل = أفضل)','hr',-1]];
+function renderTests(){const T=store.get('p4.tests',{}),W=[1,4,8,12];
+ $('#tests').innerHTML=`<thead><tr>${W.map(w=>`<th>أسبوع ${w}</th>`).join('')}</tr></thead><tbody>${TESTS.map(([n,k,dir])=>{const v=W.map(w=>T[k+w]);const has=v.filter(x=>x!==undefined&&x!=='');let d='';if(has.length>1){const df=has[has.length-1]-has[0],x=df*dir;d=` · التحسّن: <b style="color:${x>=0?'var(--green)':'var(--red)'}">${L((df>0?'+':'')+df)}</b>`}
+  return `<tr><td colspan="4" class="tn">${n}${d}</td></tr><tr>${W.map(w=>`<td><input type="number" inputmode="numeric" data-k="${k+w}" value="${T[k+w]??''}" aria-label="${n} أسبوع ${w}"></td>`).join('')}</tr>`}).join('')}</tbody>`;
+ document.querySelectorAll('#tests input').forEach(i=>{i.oninput=()=>{const T=store.get('p4.tests',{});T[i.dataset.k]=i.value===''?'':+i.value;store.set('p4.tests',T)};i.onchange=()=>renderTests()});
+}
+
+/* ---------- science ---------- */
+const SCI=[
+ ['ليش 3 أيام قاعة؟','تحليل لـ 25 دراسة: لما يكون مجموع المجموعات نفسه، عدد الأيام ما يفرق كثير. بس لما تزيد الأيام وتزيد المجموعات معها، النمو يكون أحسن شوية [1]. ويومين كانوا يكفون للحفاظ على العضل [2]، فاليوم الثالث هو لشكل أفضل وقوة أكثر.','الصدر والظهر والأكتاف يتمرنون مرتين بالأسبوع (يوم العلوي ويوم الجسم كله)، والرجلين مرة ثقيلة مع ديدلفت بيوم الجسم كله.'],
+ ['كم مجموعة تحتاج العضلة؟','الرياضيون اللي تمرنوا 10 مجموعات أو أكثر بالأسبوع لكل عضلة وهم ينزلون وزن، خسروا عضل قليل جدًا أو ما خسروا [3]. وكلما زادت المجموعات زاد النمو، إلى حد [4].','الصدر 13، الظهر 14، الأكتاف 13، خلفية الفخذ 9 مجموعات بالأسبوع. الفخذ الأمامي 8، للحفاظ عليه بدون تكبير.'],
+ ['ليش أوزان ثقيلة؟','الأوزان الثقيلة والخفيفة تبني العضل بشكل متقارب، لكن الثقيلة أفضل بوضوح للقوة [5]. ووقت نزول الوزن، الأوزان الثقيلة هي الإشارة اللي تحافظ على العضل.','السكوات والبنش والديدلفت والعقلة بين 5 و10 تكرارات. لا تخفف الوزن لأنك تنزل وزن.'],
+ ['ليش راحة طويلة بالتمارين الأساسية؟','راحة 3 دقائق أعطت قوة وعضل أكثر من دقيقة واحدة [6].','التمارين الأساسية: 2.5–3 دقائق. الباقي: 1–1.5 دقيقة. المؤقت يشتغل وحده لما تعلّم المجموعة.'],
+ ['هل الكارديو يأكل العضل؟','تحليل لـ 43 دراسة: الجمع بين الكارديو والحديد ما يقلل العضل ولا القوة القصوى. اللي يتأثر شوية هو القفز والسرعة، خاصة إذا كانوا بنفس التمرين [7].','HIIT والكيس بأيام غير أيام القاعة، والقفز بأول يوم الرجلين وأنت مرتاح.'],
+ ['HIIT أو كارديو هادئ للدهون؟','الاثنين يعطون نتيجة متقاربة بنزول الدهون، بس HIIT ياخذ وقت أقل بحوالي 40% [8,9]. نزول الوزن نفسه يعتمد على الأكل، وهذا خارج البرنامج.','تحمّل هادئ بأول 4 أسابيع، وبعدها يومين HIIT قصيرة، وجولات كيس، ومشي يومي.'],
+ ['ليش القفز؟','تمارين القفز ترفع ارتفاع القفزة [10]، وقد تحسن أداء لاعبي الرياضات القتالية [11]. القفزة الأعلى والأسرع هي أساس الحركات الصعبة مثل اللفّات والقفز العالي.','قفز طويل وقفز صندوق بأول يوم الرجلين، قبل السكوات. كمية قليلة بأعلى جهد.'],
+ ['ليش جولات الكيس هيك؟','النزال يرفع النبض للأقصى ويحتاج نَفَس طويل ونَفَس قصير معًا [12,13]. والتمرين بالفترات القوية مفيد للرياضات القتالية [14].','يوم الكيس القوي (نَفَس قصير)، ويوم الكيس التقني جولات أطول (نَفَس طويل وتقنية).'],
+ ['شنو يقوي اللكمة؟','الملاكمين أصحاب اللكمات الأقوى رجليهم أقوى وأسرع [15]. هذه دراسات مقارنة وما تثبت السبب، والتقنية تبقى الأهم.','سكوات وديدلفت ثقيل، وقفز، ويوم كيس للتقنية.'],
+ ['شلون أعرف الوزن الصحيح؟','«اترك 1–2 تكرار» طريقة دقيقة لضبط الوزن حسب يومك [16].','إذا يومك متعب، اترك تكرار زيادة.'],
+ ['ليش سكوات وليغ برس سوا؟','بتجربة 12 أسبوع، تنويع تمارين الفخذ (سكوات، ليغ برس، ديدلفت، طعنات) أعطى نمو أشمل لأجزاء الفخذ من السكوات وحده [18]. والسكوات أفضل لقوة السكوات من الليغ برس [19]، والليغ برس يبني الفخذ مثل الأوزان الحرة [20].','السكوات أول وثقيل للقوة، والليغ برس بعده للحجم. مدّ الرجل مو موجود، لأن الهدف الحفاظ على عضل الفخذ مو تكبيره.'],
+ ['ليش ما في تمارين «تنحيف» للفخذ؟','بتجربة، تمرين رجل وحدة بأكثر من 1,000 تكرار بالجلسة لمدة 12 أسبوع نزّل الدهون من الجزء العلوي والجذع، مو من الرجل المتمرنة [21]. وتحليل لكل هالدراسات لقى إن ما في حرق موضعي [22].','الدهن يروح من كل الجسم بالعجز والمشي والكيس. قيس المحيطات كل أسبوع حتى تشوف التغيير.'],
+ ['ليش HIIT أقل بأول 4 أسابيع؟','نقص السعرات يضعف قدرة الجسم على بناء العضل وتعويضه [23]، وأنت تبدأ عجز وحمل تمرين جديد بنفس الوقت. ما في دراسة تحدد العدد بالضبط، فهذا قرار احتياطي: نبدأ أخف ونزيد.','الأسابيع 1–4: يوم تحمّل هادئ بدل دائرة HIIT. من الأسبوع 5 ترجع الدائرة.'],
+ ['النوم','قلة النوم وقت نزول الوزن خلّت جزء أكبر من الوزن النازل يجي من العضل بدل الدهون [17].','7–9 ساعات. وكل 4 أسابيع أسبوع خفيف.']
+];
+const REFS=['Schoenfeld BJ, Grgic J, Krieger J. How many times per week should a muscle be trained to maximize muscle hypertrophy? J Sports Sci. 2019.','Bickel CS, Cross JM, Bamman MM. Exercise dosing to retain resistance training adaptations in young and older adults. Med Sci Sports Exerc. 2011;43(7):1177–87.','Roth C, Schoenfeld BJ, Behringer M. Lean mass sparing in resistance-trained athletes during caloric restriction: the role of resistance training volume. Eur J Appl Physiol. 2022.','Schoenfeld BJ, Ogborn D, Krieger JW. Dose-response relationship between weekly resistance training volume and increases in muscle mass. J Sports Sci. 2017.','Schoenfeld BJ, Grgic J, Ogborn D, Krieger JW. Strength and hypertrophy adaptations between low- vs. high-load resistance training. J Strength Cond Res. 2017.','Schoenfeld BJ, et al. Longer interset rest periods enhance muscle strength and hypertrophy in resistance-trained men. J Strength Cond Res. 2016.','Schumann M, et al. Compatibility of concurrent aerobic and strength training for skeletal muscle size and function. Sports Med. 2022;52:601–612.','Wewege M, et al. HIIT vs MICT on body composition in overweight and obese adults. Obes Rev. 2017.','Viana RB, et al. Is interval training the magic bullet for fat loss? Br J Sports Med. 2019.','Markovic G. Does plyometric training improve vertical jump height? Br J Sports Med. 2007.','Ojeda-Aravena A, et al. Plyometric-jump training and physical fitness of combat sport athletes. Sports. 2023;11(2):33.','Smith MS. Physiological profile of senior and junior England international amateur boxers. J Sports Sci Med. 2006.','Slimani M, et al. Performance aspects and physiological responses in male amateur boxing competitions. J Strength Cond Res. 2017.','Vasconcelos BB, et al. Effects of high-intensity interval training in combat sports. J Strength Cond Res. 2020;34:888–900.','Beattie K, Ruddock AD. The role of strength on punch impact force in boxing. J Strength Cond Res. 2022;36(10):2957–69.','Zourdos MC, et al. Novel resistance training-specific RPE scale measuring repetitions in reserve. J Strength Cond Res. 2016.','Nedeltcheva AV, et al. Insufficient sleep undermines dietary efforts to reduce adiposity. Ann Intern Med. 2010.','Fonseca RM, et al. Changes in exercises are more effective than in loading schemes to improve muscle strength. J Strength Cond Res. 2014;28(11):3085–92.','Rossi FE, et al. Strength, body composition, and functional outcomes in the squat versus leg press exercises. J Sports Med Phys Fitness. 2018;58(3):263–70.','Comparable regional hypertrophy of the knee extensor muscles in response to resistance training with machines versus free weights: a randomized within-subject approach. 2025 (PubMed 41316621).','Ramírez-Campillo R, et al. Regional fat changes induced by localized muscle endurance resistance training. J Strength Cond Res. 2013;27(8):2219–24.','A proposed model to test the hypothesis of exercise-induced localized fat reduction (spot reduction), including a systematic review with meta-analysis. Hum Mov. 2022.','Murphy C, Koehler K. Energy deficiency impairs resistance training gains in lean mass but not strength. Scand J Med Sci Sports. 2022.'];
+$('#sci').innerHTML=SCI.map(s=>`<details><summary>${s[0]}</summary><div class="b">${s[1]}<span class="ap">بالبرنامج: ${s[2]}</span></div></details>`).join('');
+$('#refs').innerHTML=REFS.map(r=>`<li>${r}</li>`).join('');
+
+/* ---------- tabs ---------- */
+function showTab(t){document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x.dataset.p===t));document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',p.id==='p-'+t))}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{showTab(b.dataset.p);try{localStorage.setItem('p4.tab',b.dataset.p)}catch(e){}window.scrollTo(0,0)});
+try{const t=localStorage.getItem('p4.tab');if(t&&document.getElementById('p-'+t))showTab(t)}catch(e){}
+
+
+/* ---------- cover (stored only in this browser) ---------- */
+const DEFAULT_COVER='./cover.jpg';
+function showCover(){const c=store.get('p4.cover','')||DEFAULT_COVER;const own=!!store.get('p4.cover','');const el=$('#cover');if(c){el.style.backgroundImage=`url("${c}")`;el.classList.add('on');$('#coverDel').style.display=own?'':'none';$('#coverLbl').textContent='غيّر الصورة'}else{el.classList.remove('on');el.style.backgroundImage='';$('#coverDel').style.display='none';$('#coverLbl').textContent='ضع صورة غلاف'}}
+$('#coverIn').onchange=e=>{const f=e.target.files[0];if(!f)return;const img=new Image(),url=URL.createObjectURL(f);img.onload=()=>{const m=1200,sc=Math.min(1,m/img.width),cv=document.createElement('canvas');cv.width=Math.round(img.width*sc);cv.height=Math.round(img.height*sc);cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);let d=cv.toDataURL('image/jpeg',.8);store.set('p4.cover',d);if(store.get('p4.cover','')!==d){d=cv.toDataURL('image/jpeg',.55);store.set('p4.cover',d)}URL.revokeObjectURL(url);showCover()};img.src=url;e.target.value=''};
+$('#coverDel').onclick=()=>{try{localStorage.removeItem('p4.cover')}catch(e){}showCover()};
+showCover();
+function renderAll(){renderPick();renderDay();renderWeekTab()}
+/* ---------- saving: everything is kept on this phone (localStorage + an IndexedDB mirror) ---------- */
+var SYNC={ready:false,t:null};
+const NOSYNC=['p4.cover','p4.ts','p4.tab','p4.bk'];
+function localSnap(){const o={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('p4.')&&!NOSYNC.includes(k))o[k]=localStorage.getItem(k)}}catch(e){}return o}
+function setStatus(st){const el=document.getElementById('saveSt');if(!el)return;const M={ok:['✓','محفوظ على هذا الجهاز'],saving:['⏳','يحفظ…'],off:['⚠️','ما قدر يحفظ. سوّي نسخة احتياطية من «قياساتي»']};el.textContent=M[st][0]+' '+M[st][1];el.className='savest '+st}
+function idb(){return new Promise((res,rej)=>{try{const r=indexedDB.open('fitness-data',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}})}
+async function mirror(){try{const db=await idb();await new Promise((res,rej)=>{const t=db.transaction('kv','readwrite');t.objectStore('kv').put({ts:Date.now(),data:localSnap()},'state');t.oncomplete=res;t.onerror=()=>rej(t.error)});setStatus('ok')}catch(e){let ok=false;try{localStorage.setItem('p4.__t','1');localStorage.removeItem('p4.__t');ok=true}catch(_){}setStatus(ok?'ok':'off')}}
+function markDirty(){if(typeof BOOT!=='undefined'&&BOOT)return;try{localStorage.setItem('p4.ts',String(Date.now()))}catch(e){}setStatus('saving');clearTimeout(SYNC.t);SYNC.t=setTimeout(mirror,300)}
+function reloadState(){migrate();POS=store.get('p4.pos',null);DONE=store.get('p4.done',{});if(POS){week=POS.w;day=POS.d}else week=store.get('p4.week',1);Object.assign(G,{tw:'',lean:''},store.get('p4.goals',{}));$('#gW').value=G.tw;$('#gLean').value=G.lean;sound=store.get('p4.sound',true);renderAll();renderLog();renderTests()}
+(async()=>{try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch(e){}
+ const has=Object.keys(localSnap()).some(k=>!['p4.startv','p4.pos','p4.done','p4.week','p4.mig1'].includes(k));
+ try{const db=await idb();const v=await new Promise((res,rej)=>{const t=db.transaction('kv','readonly');const q=t.objectStore('kv').get('state');q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)});
+  if(!has&&v&&v.data){Object.entries(v.data).forEach(([k,x])=>{try{localStorage.setItem(k,x)}catch(e){}});reloadState()}}catch(e){}
+ SYNC.ready=true;mirror()})();
+function flush(){clearTimeout(SYNC.t);mirror()}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flush()});
+window.addEventListener('pagehide',flush);
+
+/* ---------- manual backup: copy / restore ---------- */
+$('#bkCopy').onclick=async()=>{const txt=JSON.stringify({v:1,ts:Date.now(),data:localSnap()});const ta=$('#bkTxt');ta.value=txt;let ok=false;try{await navigator.clipboard.writeText(txt);ok=true}catch(e){try{ta.focus();ta.select();ta.setSelectionRange(0,txt.length);ok=document.execCommand('copy')}catch(_){}}$('#bkMsg').textContent=ok?'انسخت ✓ الصقها بالملاحظات وخلّيها عندك.':'حدّد النص اللي بالمربع وانسخه بنفسك.'};
+$('#bkRestore').onclick=()=>{try{const o=JSON.parse($('#bkTxt').value.trim());if(!o||!o.data)throw 0;Object.entries(o.data).forEach(([k,v])=>{if(k.startsWith('p4.'))localStorage.setItem(k,v)});localStorage.setItem('p4.ts',String(Date.now()));reloadState();flush();$('#bkMsg').textContent='رجعت بياناتك ✓'}catch(e){$('#bkMsg').textContent='النص مو صحيح. الصق النسخة الاحتياطية كاملة.'}};
+
+renderAll();renderLog();renderTests();BOOT=false;
+if('serviceWorker' in navigator&&/^http/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>

@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#0d0e10">
+<meta name="theme-color" content="#b9b6af">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -15,7 +15,7 @@
 <title>برنامجي — 12 أسبوع</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=Bebas+Neue&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;700&family=Inter:wght@300;400;500&family=Doto:wght@500;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#0d0e10;--card:#16171b;--card2:#1d1f24;--line:#2b2d33;--text:#ece7da;--muted:#9a968c;--red:#e2321f;--yellow:#f1c232;--green:#7fb069;--orange:#ff8a3d;--paper:#e9e3d4;
 --body:'IBM Plex Sans Arabic','Segoe UI',Tahoma,sans-serif;--num:'Bebas Neue',Impact,'Arial Narrow',sans-serif}
@@ -181,6 +181,109 @@ details .ap{display:block;background:var(--paper);color:#111;border-radius:8px;p
 footer{font-size:13px;color:var(--muted);margin:24px 0}
 @media (max-width:520px){.daypick button{font-size:11px}.daypick button b{font-size:13px}.phases{grid-template-columns:repeat(2,1fr)}.kpis{grid-template-columns:repeat(2,1fr)}}
 header{padding-top:max(18px,env(safe-area-inset-top))}
+
+/* ===== Glass gradient tiles (redesign) ===== */
+:root{--font:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Arabic","IBM Plex Sans Arabic","Segoe UI",sans-serif;--numf:"Inter",-apple-system,"SF Pro Display",sans-serif;--dot:"Doto","Courier New",monospace;--ink:#1d1d1f;--sub2:rgba(29,29,31,.58);--r:34px;--bgimg:url(cover.jpg)}
+html,body{background:#b9b6af}
+body{font-family:var(--font);color:var(--ink);font-weight:400;letter-spacing:-.005em}
+body::before{display:none}
+body::after{content:"";position:fixed;inset:-12%;z-index:0;pointer-events:none;background:var(--bgimg) center/cover no-repeat;filter:blur(46px) saturate(1.9) contrast(1.15);opacity:.55;mix-blend-mode:multiply}
+.wrap{position:relative;z-index:1}
+.num{font-family:var(--numf);font-weight:300;letter-spacing:-.02em}
+header h1{font-weight:600;font-size:28px;letter-spacing:-.02em;color:var(--ink)}
+header p,.muted{color:var(--sub2)!important}
+h2{color:var(--ink);font-weight:600;letter-spacing:-.02em}
+.cover{display:none!important}
+.coverbar button,.coverbar label{background:rgba(255,255,255,.35);border:none;color:var(--ink);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+.savest{background:rgba(255,255,255,.35)!important;color:var(--ink)!important;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+/* tile base */
+.tile,.dayhead,.block,.card,.weekbar,details,.wtable,.finish,.restbar,.toast{position:relative;border:none!important;border-radius:var(--r)!important;color:#fff!important;overflow:hidden;box-shadow:inset 0 1px 1px rgba(255,255,255,.35),inset 0 -1px 1px rgba(0,0,0,.08),0 18px 40px -18px rgba(40,20,40,.45)}
+.tile *,.dayhead *,.block *,.card *,.weekbar *,details *,.wtable *,.finish *{color:inherit}
+.dayhead{background:radial-gradient(120% 90% at 85% 10%,rgba(255,255,255,.12),transparent 50%),linear-gradient(180deg,#5b4a63 0%,#9c6a78 55%,#d47f7f 100%)}
+.dayhead p,.dayhead div{color:rgba(255,255,255,.8)!important}
+.dayhead .tag{background:rgba(255,255,255,.22)!important;backdrop-filter:blur(10px)}
+.prog{background:rgba(255,255,255,.22)}.prog i{background:linear-gradient(90deg,#f4f0e6,#ff6b5a)}
+.block{background:radial-gradient(70% 80% at 50% 55%,rgba(10,8,20,.9),transparent 75%),linear-gradient(160deg,#7fa094,#5d7f76)}
+.block:nth-of-type(4n+2){background:radial-gradient(60% 70% at 55% 45%,rgba(150,20,90,.85),transparent 72%),linear-gradient(160deg,#d58bb8,#c76aa6)}
+.block:nth-of-type(4n+3){background:radial-gradient(70% 75% at 45% 50%,rgba(5,8,30,.92),transparent 75%),linear-gradient(160deg,#3d5bd1,#2d47b5)}
+.block:nth-of-type(4n){background:radial-gradient(45% 55% at 30% 45%,rgba(60,80,230,.95),transparent 70%),linear-gradient(160deg,#d0623c,#b4502f)}
+.bh{background:transparent!important;border:none!important;padding:18px 20px 6px}
+.bh h3{font-weight:400;font-size:17px;opacity:.95}.bh small{color:rgba(255,255,255,.7)!important}
+.bnote,.how,.list li{color:rgba(255,255,255,.85)!important}
+.list li,.ex{border-color:rgba(255,255,255,.14)!important}
+.exn{font-weight:500}.exn .k{color:rgba(255,255,255,.5)!important;font-family:var(--numf)}
+.ex.done .exn{color:#fff!important;opacity:.6}
+.alt{color:rgba(255,255,255,.7)!important}
+.rx span{background:rgba(255,255,255,.14)!important;border-radius:12px;backdrop-filter:blur(8px)}
+.rx span b{font-family:var(--numf);font-weight:300}
+.sets button{border:1.5px solid rgba(255,255,255,.6)!important;color:#fff!important;font-family:var(--numf);font-weight:300;background:transparent}
+.sets button.on{background:#fff!important;color:#222!important;border-color:#fff!important}
+.wt input,.form input,textarea,table.tests input,select{background:rgba(255,255,255,.16)!important;border:none!important;color:#fff!important;border-radius:12px!important}
+.wt input::placeholder,.form input::placeholder,textarea::placeholder{color:rgba(255,255,255,.55)}
+.wt{color:rgba(255,255,255,.75)!important}
+.tbtn{background:rgba(255,255,255,.2)!important;color:#fff!important;backdrop-filter:blur(12px);font-weight:500;border-top:1px solid rgba(255,255,255,.18)}
+.btn{background:rgba(255,255,255,.22)!important;border:none!important;color:inherit!important;border-radius:14px!important;backdrop-filter:blur(12px)}
+.btn.red{background:#fff!important;color:#1d1d1f!important}
+.weekbar{background:radial-gradient(60% 90% at 30% 50%,rgba(150,20,90,.8),transparent 75%),linear-gradient(160deg,#d58bb8,#c76aa6)}
+.weekbar button{background:rgba(255,255,255,.2)!important;border:none!important;color:#fff}
+.weekbar .wn{font-family:var(--dot);font-weight:700}
+.pill{background:rgba(255,255,255,.25)!important;color:#fff!important}
+.daypick button{background:rgba(255,255,255,.32)!important;border:none!important;border-radius:20px!important;color:var(--ink)!important;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.daypick button.on{background:linear-gradient(160deg,#5b4a63,#d47f7f)!important;color:#fff!important}
+.daypick button.on i{color:rgba(255,255,255,.85)!important}
+.daypick button.today{box-shadow:inset 0 0 0 2px rgba(255,255,255,.7)}
+.daypick button i,.daypick button b{color:inherit!important;opacity:.75}.daypick button b{opacity:1}
+.card{background:radial-gradient(70% 80% at 50% 55%,rgba(5,8,30,.9),transparent 75%),linear-gradient(160deg,#3d5bd1,#2d47b5);padding:18px!important}
+.card:nth-of-type(2n){background:radial-gradient(70% 80% at 50% 55%,rgba(10,8,20,.88),transparent 75%),linear-gradient(160deg,#7fa094,#5d7f76)}
+.card:nth-of-type(3n){background:radial-gradient(45% 55% at 25% 45%,rgba(60,80,230,.9),transparent 70%),linear-gradient(160deg,#d0623c,#b4502f)}
+.card h3{font-weight:400}
+.card p,.card small,.form label,.kpi span,.note{color:rgba(255,255,255,.78)!important}
+.kpi{background:rgba(255,255,255,.14)!important;border-radius:18px!important}
+.kpi b{font-family:var(--numf)!important;font-weight:300!important}
+.le{border-color:rgba(255,255,255,.18)!important}.le .lv span{background:rgba(255,255,255,.15)!important}
+.alert{background:rgba(255,255,255,.14);border-radius:16px;border-width:0!important}
+.chart svg text{fill:rgba(255,255,255,.7)}
+.wtable{background:radial-gradient(70% 80% at 50% 50%,rgba(10,8,20,.85),transparent 78%),linear-gradient(160deg,#7fa094,#5d7f76)}
+.wtable td{border-color:rgba(255,255,255,.14)!important}.wtable small{color:rgba(255,255,255,.7)!important}
+.phases div{background:rgba(255,255,255,.15)!important;border-radius:16px!important}.phases div.on{border-color:#fff!important}
+details{background:linear-gradient(160deg,#5b4a63,#9c6a78 70%,#c8787c)}
+details:nth-of-type(3n+2){background:radial-gradient(60% 70% at 55% 50%,rgba(150,20,90,.8),transparent 72%),linear-gradient(160deg,#d58bb8,#c76aa6)}
+details:nth-of-type(3n){background:radial-gradient(70% 75% at 45% 50%,rgba(5,8,30,.9),transparent 75%),linear-gradient(160deg,#3d5bd1,#2d47b5)}
+details .b{color:rgba(255,255,255,.88)!important}details .ap{background:rgba(255,255,255,.9)!important;color:#1d1d1f!important}
+.refs,footer{color:var(--sub2)!important}
+.finish{background:linear-gradient(160deg,#7fa094,#5d7f76)}
+.finish span{color:rgba(255,255,255,.75)!important}
+.tabs{left:50%!important;right:auto!important;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom))!important;width:min(94vw,520px);border-radius:28px;background:rgba(255,255,255,.42)!important;border:none!important;backdrop-filter:blur(26px) saturate(180%);-webkit-backdrop-filter:blur(26px) saturate(180%);box-shadow:0 10px 30px -10px rgba(0,0,0,.35);padding-bottom:0!important}
+.tabs button{color:rgba(29,29,31,.55)!important;border-top:none!important}.tabs button.on{color:var(--ink)!important}
+body{padding-bottom:110px}
+.restbar{bottom:calc(84px + env(safe-area-inset-bottom))!important;background:linear-gradient(160deg,#5b4a63,#d47f7f)!important;color:#fff}
+.restbar .t{font-family:var(--dot);font-weight:700}.restbar button{border-color:#fff!important;color:#fff!important}
+.toast{background:linear-gradient(160deg,#5b4a63,#d47f7f)!important;color:#fff!important}
+.ov{background:radial-gradient(60% 50% at 50% 45%,rgba(10,8,20,.9),transparent 75%),linear-gradient(170deg,#5b4a63,#9c6a78 55%,#d47f7f)!important}
+.ov.work{background:radial-gradient(45% 40% at 40% 45%,rgba(60,80,230,.95),transparent 70%),linear-gradient(170deg,#d0623c,#b4502f)!important}
+.ov.rest{background:radial-gradient(60% 50% at 50% 45%,rgba(10,8,20,.9),transparent 75%),linear-gradient(170deg,#7fa094,#5d7f76)!important}
+.ov .clk{font-family:var(--dot);font-weight:700}.ov .ph,.ov .rd,.ov .ttl{color:#fff!important}
+.ov .bar{background:rgba(255,255,255,.25)}.ov .bar i{background:#fff}
+/* dashboard */
+.dash{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:10px 0 16px}
+.tile{min-height:150px;padding:18px 20px;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer}
+.tile.wide{grid-column:1/-1;min-height:170px}
+.tile .tl{font-size:16px;opacity:.95}
+.tile .tv{font-family:var(--numf);font-weight:300;font-size:clamp(34px,11vw,44px);line-height:1;letter-spacing:-.03em;direction:ltr;text-align:right}
+.tile .tv small{font-size:18px;font-weight:400;margin-left:4px;opacity:.9}
+.tile .tw{font-size:15px;opacity:.85}
+.t1{background:linear-gradient(180deg,#5b4a63 0%,#9c6a78 55%,#d47f7f 100%)}
+.t2{background:radial-gradient(60% 65% at 50% 50%,rgba(8,8,14,.95),transparent 78%),linear-gradient(160deg,#89a698,#6c8b81)}
+.t3{background:radial-gradient(55% 60% at 50% 45%,rgba(150,15,90,.9),transparent 75%),linear-gradient(160deg,#dc93bf,#cf75ad)}
+.t4{background:radial-gradient(60% 65% at 50% 45%,rgba(5,6,25,.95),transparent 78%),linear-gradient(160deg,#4563d8,#2f4bbd)}
+.t5{background:radial-gradient(40% 45% at 30% 42%,rgba(55,80,235,.98),transparent 70%),linear-gradient(160deg,#d66a42,#b9532f)}
+.ring{position:absolute;left:22px;top:50%;transform:translateY(-50%);width:120px;height:120px}
+.ring .rn{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--dot);font-weight:700;font-size:34px;color:#fff;direction:ltr}
+.slider{position:relative;height:6px;border-radius:9px;background:linear-gradient(90deg,rgba(255,255,255,.25),#e0857c,#e0463e);margin:8px 0 2px}
+.slider i{position:absolute;top:-9px;width:0;height:0;border-left:8px solid transparent;border-right:8px solid transparent;border-bottom:12px solid #ecf05a}
+.dots{display:flex;justify-content:space-between;direction:ltr;padding:6px 2px}
+.dots b{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.45)}.dots b.on{background:#fff;box-shadow:0 0 8px #fff}
+@media (prefers-reduced-motion:no-preference){.tile,.block,.dayhead{transition:transform .2s}.tile:active{transform:scale(.98)}}
 </style>
 </head>
 <body>
@@ -196,6 +299,7 @@ header{padding-top:max(18px,env(safe-area-inset-top))}
 
   <!-- TODAY -->
   <section class="panel on" id="p-today">
+    <div class="dash" id="dash"></div>
     <div class="daypick" id="daypick"></div>
     <div class="weekbar">
       <div>الأسبوع <span id="wkType"></span></div>
@@ -455,7 +559,7 @@ function finishDay(){DONE[dk(week,day)]=true;store.set('p4.done',DONE);hideToast
 function checkAllDone(){const a=document.querySelectorAll('.sets button').length,o=document.querySelectorAll('.sets button.on').length;if(a&&a===o&&!DONE[dk(week,day)]){toast('خلّصت كل المجموعات 🔥 جاهز للتمرين الجاي؟',true)}}
 let toastT;function toast(msg,withBtn){const t=$('#toast');t.innerHTML=`<span>${msg}</span>${withBtn?'<button id="toastGo">التالي ←</button>':''}`;t.classList.add('on');const g=$('#toastGo');if(g)g.onclick=finishDay;clearTimeout(toastT);if(!withBtn)toastT=setTimeout(hideToast,3500)}
 function hideToast(){const t=$('#toast');if(t)t.classList.remove('on')}
-function updateProg(){const p=$('#prog');if(!p)return;const a=document.querySelectorAll('.sets button').length,o=document.querySelectorAll('.sets button.on').length;p.style.width=(a?o/a*100:0)+'%'}
+function updateProg(){renderDash();const p=$('#prog');if(!p)return;const a=document.querySelectorAll('.sets button').length,o=document.querySelectorAll('.sets button.on').length;p.style.width=(a?o/a*100:0)+'%'}
 $('#wkMinus').onclick=()=>{if(week>1){week--;store.set('p4.week',week);renderAll()}};
 $('#wkPlus').onclick=()=>{if(week<12){week++;store.set('p4.week',week);renderAll()}};
 
@@ -529,7 +633,7 @@ const getLog=()=>store.get('p4.body',store.get('iz2.body',[])).map(e=>({d:e.d,w:
 const lean=e=>e.bf?e.w*(1-e.bf/100):null;
 $('#lAdd').onclick=()=>{const d=$('#lDate').value,w=parseFloat($('#lW').value);if(!d||!(w>30)){$('#lW').focus();return}
  const num=id=>{const v=parseFloat($('#'+id).value);return v>0?v:null};const bf=num('lBf');const L2=getLog().filter(x=>x.d!==d);L2.push({d,w,wa:num('lWaist'),th:num('lThigh'),arm:num('lArm'),hip:num('lHip'),sh:num('lSh'),bf:bf&&bf<70?bf:null});store.set('p4.body',L2);store.set('p4.draft',{});['lW','lWaist','lThigh','lArm','lHip','lSh','lBf'].forEach(i=>$('#'+i).value='');renderLog()};
-function renderLog(){
+function renderLog(){setTimeout(renderDash,0);
  const Lg=getLog(),f=Lg[0],l=Lg[Lg.length-1],lb=Lg.filter(lean),lbl=lb[lb.length-1],minL=+G.lean||0;
  const sign=v=>(v>0?'+':'')+v;
  const k=[[l?l.w:'—','وزني الآن'],[Lg.length>1?sign(+(l.w-f.w).toFixed(1)):'—','التغيّر (كغ)'],[G.tw&&l?(+(l.w-G.tw).toFixed(1)>0?+(l.w-G.tw).toFixed(1):'✓'):'—','باقي للهدف (كغ)'],[Lg.filter(e=>e.wa).length>1?sign(+(Lg.filter(e=>e.wa).pop().wa-Lg.find(e=>e.wa).wa).toFixed(1)):'—','تغيّر البطن (سم)'],[Lg.filter(e=>e.th).length>1?sign(+(Lg.filter(e=>e.th).pop().th-Lg.find(e=>e.th).th).toFixed(1)):'—','تغيّر الفخذ (سم)'],[lbl?lean(lbl).toFixed(1):'—','بدون دهون (كغ)']];
@@ -591,11 +695,26 @@ try{const t=localStorage.getItem('p4.tab');if(t&&document.getElementById('p-'+t)
 
 /* ---------- cover (stored only in this browser) ---------- */
 const DEFAULT_COVER='./cover.jpg';
-function showCover(){const c=store.get('p4.cover','')||DEFAULT_COVER;const own=!!store.get('p4.cover','');const el=$('#cover');if(c){el.style.backgroundImage=`url("${c}")`;el.classList.add('on');$('#coverDel').style.display=own?'':'none';$('#coverLbl').textContent='غيّر الصورة'}else{el.classList.remove('on');el.style.backgroundImage='';$('#coverDel').style.display='none';$('#coverLbl').textContent='ضع صورة غلاف'}}
+function showCover(){const c=store.get('p4.cover','')||DEFAULT_COVER;const own=!!store.get('p4.cover','');try{document.documentElement.style.setProperty('--bgimg',`url("${c}")`)}catch(e){}const el=$('#cover');if(c){el.style.backgroundImage=`url("${c}")`;el.classList.add('on');$('#coverDel').style.display=own?'':'none';$('#coverLbl').textContent='غيّر الصورة'}else{el.classList.remove('on');el.style.backgroundImage='';$('#coverDel').style.display='none';$('#coverLbl').textContent='ضع صورة غلاف'}}
 $('#coverIn').onchange=e=>{const f=e.target.files[0];if(!f)return;const img=new Image(),url=URL.createObjectURL(f);img.onload=()=>{const m=1200,sc=Math.min(1,m/img.width),cv=document.createElement('canvas');cv.width=Math.round(img.width*sc);cv.height=Math.round(img.height*sc);cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);let d=cv.toDataURL('image/jpeg',.8);store.set('p4.cover',d);if(store.get('p4.cover','')!==d){d=cv.toDataURL('image/jpeg',.55);store.set('p4.cover',d)}URL.revokeObjectURL(url);showCover()};img.src=url;e.target.value=''};
 $('#coverDel').onclick=()=>{try{localStorage.removeItem('p4.cover')}catch(e){}showCover()};
 showCover();
-function renderAll(){renderPick();renderDay();renderWeekTab()}
+
+/* ---------- dashboard tiles ---------- */
+function renderDash(){try{const el=$('#dash');if(!el)return;const D=DAYS[day];const abs=(week-1)*7+day+1;
+ const a=document.querySelectorAll('.sets button').length,o=document.querySelectorAll('.sets button.on').length,pct=a?Math.round(o/a*100):(DONE[dk(week,day)]?100:0);
+ const wkDone=[0,1,2,3,4,5,6].map(i=>!!DONE[dk(week,i)]),nDone=wkDone.filter(Boolean).length,all=Object.keys(DONE).filter(k=>DONE[k]).length;
+ const Lg=(typeof getLog==='function')?getLog():[],lw=Lg.length?Lg[Lg.length-1].w:null,pw=Lg.length>1?Lg[Lg.length-2].w:null;
+ const trend=lw!=null&&pw!=null?(lw<pw?'↓ '+(pw-lw).toFixed(1):lw>pw?'↑ '+(lw-pw).toFixed(1):'='):'';
+ const C=2*Math.PI*52,fr=Math.min(1,abs/84);
+ el.innerHTML=`<div class="tile wide t1" data-go="today"><div class="tl">تمرين اليوم</div><svg class="ring" viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1.2"/><circle cx="60" cy="60" r="52" fill="none" stroke="#ecf05a" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="${(C*fr).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 60 60)"/><circle cx="60" cy="60" r="47" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="1" stroke-dasharray="${(C*.18).toFixed(1)} ${C}" transform="rotate(-60 60 60)"/></svg><div class="ring" style="pointer-events:none"><div class="rn">${abs}</div></div><div><div class="tw">${TYPE[D.type][0]} · ${D.title.replace(/^[^:]+:\s*/,'')}</div><div class="tv" style="text-align:right">${abs}<small>/ 84</small></div></div></div>
+ <div class="tile t2"><div class="tl">إنجاز اليوم</div><div><div class="slider" dir="ltr"><i style="left:calc(${pct}% - 8px)"></i></div><div class="tv">${pct}<small>%</small></div></div></div>
+ <div class="tile t3" data-go="week"><div class="tl">هذا الأسبوع</div><div><div class="dots">${wkDone.map(x=>`<b class="${x?'on':''}"></b>`).join('')}</div><div class="tv">${nDone}<small>/ 7</small></div></div></div>
+ <div class="tile t4" data-go="log"><div style="display:flex;justify-content:space-between;align-items:flex-start"><div class="tl">وزني</div><div class="tw" dir="ltr">${trend||''}</div></div><div class="tv">${lw!=null?lw:'—'}<small>${lw!=null?'كغ':'سجّل'}</small></div></div>
+ <div class="tile t5"><div class="tl">الالتزام</div><div class="tv">${Math.round(all/84*100)}<small>%</small></div></div>`;
+ el.querySelectorAll('[data-go]').forEach(t=>t.onclick=()=>{const g=t.dataset.go;if(g==='today'){document.getElementById('dayView').scrollIntoView({behavior:'smooth'});return}const b=document.querySelector('.tabs button[data-p="'+g+'"]');if(b)b.click()});
+}catch(e){}}
+function renderAll(){renderPick();renderDay();renderWeekTab();renderDash()}
 /* ---------- saving: everything is kept on this phone (localStorage + an IndexedDB mirror) ---------- */
 var SYNC={ready:false,t:null};
 const NOSYNC=['p4.cover','p4.ts','p4.tab','p4.bk'];

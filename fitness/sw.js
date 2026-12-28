@@ -1,4 +1,4 @@
-const C='fitness-2',F=['./','index.html','manifest.webmanifest','cover.jpg','icon-180.png','icon-192.png','icon-512.png'];
+const C='fitness-3',F=['./','index.html','manifest.webmanifest','cover.jpg','icon-180.png','icon-192.png','icon-512.png'];
 const FONT=/^https:\/\/fonts\.(googleapis|gstatic)\.com\//;
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(F)));self.skipWaiting()});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('fitness-')&&x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));

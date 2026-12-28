@@ -17,8 +17,8 @@
 <style>
 /* Black ground, light comes only from the dots and the active card. Same palette in both themes. */
 :root{color-scheme:dark;--bg:#050507;--ink:#f6f5fa;--mute:#9b98a8;--line:rgba(255,255,255,.13);--panel:#0f0e14;--w:224px}
-*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html{background:var(--bg)}
+*{touch-action:manipulation;box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg);-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,system-ui,"IBM Plex Sans Arabic","Segoe UI",sans-serif;overflow-x:clip;padding:env(safe-area-inset-top,0px) 0 calc(170px + env(safe-area-inset-bottom,0px))}
 button,input,select,textarea{font:inherit;color:inherit}
 button{background:none;border:0;cursor:pointer;padding:0}
@@ -131,6 +131,9 @@ dialog input,dialog textarea{width:100%;min-height:48px;padding:10px 14px;border
 .rr{display:block;width:100%;text-align:start;padding:12px 0;border-top:1px solid rgba(255,255,255,.08);min-height:56px}.rr small{display:block;color:var(--mute);font-size:14px}#rl{margin-top:10px}
 .wide{display:block;width:100%;margin:0 0 16px}.ln{min-height:48px;border:1px dashed var(--line);border-radius:99px;color:var(--mute)}
 .tf{padding:16px}.tf input{width:100%;min-height:48px;padding:10px 14px;border-radius:16px;border:1px solid var(--line);background:#08080b;font-size:16px;color:var(--ink)}.tf .ch{margin:10px 0}.tf .ch button,.tf label{margin:0}.tf .two{align-items:end;margin-top:4px}
+.lb2{margin:8px 0;color:var(--mute);font-size:14px}#td{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -16px 6px;padding:0 16px}#td::-webkit-scrollbar{display:none}#td button{flex:none}
+#tour{position:fixed;inset:0;z-index:15;overflow:hidden}#spot{position:absolute;border-radius:30px;box-shadow:0 0 0 200vmax rgba(0,0,0,.8),0 0 0 2px #fff,0 0 34px 4px #3a35ff;transition:all .3s}
+#tip{position:absolute;inset-inline:16px;max-width:528px;margin:auto;background:#17151f;border:1px solid var(--line);border-radius:28px;padding:18px}#tip h2{margin:0;font-size:21px}#tip p{margin:8px 0 16px}.tb{display:flex;align-items:center;gap:12px}.tb button:not(.pri){min-height:44px;color:var(--mute)}#tc{margin-inline-start:auto;color:var(--mute);font-size:14px}
 .go2{min-height:44px;padding:0 16px;border-radius:99px;border:1px solid var(--line);font-weight:600;flex:none}.xx{width:36px;height:44px;color:var(--mute);font-size:22px;flex:none}div.t{display:grid;align-content:center}
 .fr i{width:32px;height:32px;flex:none;border:1.5px dashed #3c3a47;border-radius:50%}.fr .t b{font-weight:500;color:var(--mute)}.fr .dur{color:#9fc4ff;font-size:14px}.ftot{margin:0 4px 10px;color:var(--mute)}.ftot b{color:var(--ink)}
 .big1{font-size:27px;font-weight:700;line-height:1.3;margin:6px 0}#pt{width:100%;min-height:90px;margin-bottom:10px;padding:12px;border-radius:16px;border:1px solid var(--line);background:#08080b;font-size:16px;direction:ltr}.st h2+p+textarea+button{margin-bottom:26px}
@@ -160,6 +163,8 @@ dialog input,dialog textarea{width:100%;min-height:48px;padding:10px 14px;border
 
 <dialog id="mv" aria-labelledby="mvt"><div class="top"><h2 id="mvt"></h2><button id="mvx">إغلاق</button></div><p id="mvi"></p><div id="mvs"></div>
 <label for="mvc">ساعة ثانية</label><div class="two"><input id="mvc" type="time"><button class="pri" id="mvo">انقل</button></div><p id="mve" role="alert"></p><div class="ch" id="mva"></div></dialog>
+<dialog id="dy" aria-labelledby="dyt"><div class="top"><h2 id="dyt"></h2><button id="dyx">إغلاق</button></div><p class="lb2">أي يوم تسويها؟ أحطها بأول وقت فارغ.</p><div class="ch" id="dyc"></div></dialog>
+<div id="tour" role="dialog" aria-modal="true" aria-labelledby="tt" hidden><i id="spot"></i><div id="tip"><h2 id="tt"></h2><p id="tx"></p><div class="tb"><button class="pri" id="tnx"></button><button id="tbk">رجوع</button><span id="tc"></span><button id="tsk">تخطي</button></div></div></div>
 <dialog id="gp" aria-labelledby="gt"><div class="top"><h2 id="gt"></h2><button id="gx">إغلاق</button></div><div id="gl"></div></dialog>
 <div id="gate" hidden><canvas id="gc" aria-hidden="true"></canvas><button id="gb" aria-label="اضغط مطولاً للدخول"><span>اضغط مطولاً</span></button></div>
 <dialog id="rc" aria-labelledby="rct"><div class="top"><h2 id="rct">اختر وصفة</h2><button id="rx">إغلاق</button></div><input id="rq" type="search" placeholder="ابحث: دجاج، لحم، بيض…" aria-label="بحث بالوصفات"><div id="rl"></div></dialog>
@@ -219,17 +224,27 @@ TABS.splice(0,3,TABS[2],TABS[1],TABS[0]);
 const tab=()=>V.v==='week'?V.m:V.v;
 const tasks=()=>Object.keys(docs).filter(k=>k.startsWith('t_')).map(k=>({...docs[k],id:k}));
 const open_=()=>tasks().filter(t=>!t.done).sort((a,b)=>(a.u||'9')<(b.u||'9')?-1:(a.u||'9')>(b.u||'9')?1:a.at-b.at);
-let TN='',TM=30,TU='';
+let TN='',TM=30,TU='',TD='';
+const plan=id=>items().find(x=>x.tk===id&&x.date&&!isDone(x.date,x.id));
+const dn2=d=>d===today()?'اليوم':d===plus(today(),1)?'باچر':DN[dow(d)];
+const dayChips=(a,sel)=>`<button data-a="${a}" data-i="" aria-pressed="${!sel}">بأي وقت</button>`+[...Array(7)].map((_,i)=>plus(today(),i)).map(d=>`<button data-a="${a}" data-i="${d}" aria-pressed="${sel===d}">${dn2(d)}</button>`).join('');
+/* first free time that fits: afternoon and evening first, then the rest of the day */
+function planDoc(id,t,d,old){const x={id:old?old.id:'-',m:t.m},f=slot(d,x,900,1440)??slot(d,x,day0(d),1440),nid=old?old.id:'i_'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+ return{s:f,ch:{[nid]:{n:t.n,c:t.c||'me',date:d,s:f??1200,m:t.m,o:'',tk:id}}}}
+const said=(d,s)=>s===null?dn2(d)+' مزدحم، حطيتها 8:00 م. انقلها براحتك.':dn2(d)+' '+clock(s);
+let DY=null;function dayFor(id){DY=id;const o=plan(id);$('dyt').textContent=docs[id].n;$('dyc').innerHTML=dayChips('dset',o?o.date:'');$('dy').showModal()}
+function setDay(d){const o=plan(DY),t=docs[DY];$('dy').close();if(!d){if(o)undo1({[o.id]:null},'صارت بأي وقت',{[o.id]:docs[o.id]});return}const{s,ch}=planDoc(DY,t,d,o),b=o?{[o.id]:docs[o.id]}:Object.fromEntries(Object.keys(ch).map(k=>[k,null]));undo1(ch,said(d,s),b)}
 const due=u=>{if(!u)return'';const n=Math.round((D8(u)-D8(today()))/864e5);return n<0?'<span class="bad">فات التسليم</span>':n===0?'<span class="bad">التسليم اليوم</span>':n===1?'التسليم باچر':n<7?'التسليم '+DN[dow(u)]:'التسليم '+nice(u)};
 function tasksView(){
  const o=open_(),w=wk(today()),dn=tasks().filter(t=>t.done&&t.done>=w),f=gaps(today()).filter(g=>g[1]>now()),left=f.reduce((t,g)=>t+g[1]-Math.max(g[0],now()),0);
  $('ttl').innerHTML='المهام<small>اسحب وحدة كلما تفرغ</small>';G=[];
  $('hrs').innerHTML='';$('mid').innerHTML=`<b>${o.length}</b><span>${o.length?'مهمة تنتظرك':'القائمة فارغة'}<br>أنجزت ${dn.length} هذا الأسبوع</span>`;
- $('list').innerHTML=`<div class="pan tf"><input id="tn" maxlength="90" autocomplete="off" placeholder="اكتب مهمة واضغط أضف" aria-label="مهمة جديدة" value="${esc(TN)}"><div class="ch" id="tm">${[15,30,60,90].map(m=>`<button data-a="tm" data-i="${m}" aria-pressed="${TM===m}">${dur(m)}</button>`).join('')}</div><div class="two"><label for="tu">موعد التسليم (اختياري)<input id="tu" type="date" value="${esc(TU)}"></label><button class="pri" data-a="tadd">أضف</button></div></div>`+
- (o.length?`<button class="pri wide" data-a="any">${left>=15?'عندي وقت، اختار لي وحدة':'اختار لي وحدة'}</button><div class="pan">${o.map(t=>`<div class="row"><button class="ck" data-a="tdone" data-i="${t.id}" aria-pressed="false" aria-label="منجزة: ${esc(t.n)}">${TICK}</button><div class="t"><b>${esc(t.n)}</b><small>${dur(t.m)}${t.u?' · '+due(t.u):''}${t.at&&iso(new Date(t.at))<w?' · من أسبوع سابق':''}</small></div><button class="go2" data-a="tgo" data-i="${t.id}">ابدأ</button><button class="xx" data-a="tdel" data-i="${t.id}" aria-label="حذف ${esc(t.n)}">×</button></div>`).join('')}</div>`:'')+
+ $('list').innerHTML=`<div class="pan tf"><input id="tn" maxlength="90" autocomplete="off" placeholder="اكتب مهمة واضغط أضف" aria-label="مهمة جديدة" value="${esc(TN)}"><div class="ch" id="tm">${[15,30,60,90].map(m=>`<button data-a="tm" data-i="${m}" aria-pressed="${TM===m}">${dur(m)}</button>`).join('')}</div><p class="lb2">أي يوم تسويها؟</p><div class="ch" id="td">${dayChips('td',TD)}</div><div class="two"><label for="tu">موعد التسليم (اختياري)<input id="tu" type="date" value="${esc(TU)}"></label><button class="pri" data-a="tadd">أضف</button></div></div>`+
+ (o.length?`<button class="pri wide" data-a="any">${left>=15?'عندي وقت، اختار لي وحدة':'اختار لي وحدة'}</button><div class="pan">${o.map(t=>`<div class="row"><button class="ck" data-a="tdone" data-i="${t.id}" aria-pressed="false" aria-label="منجزة: ${esc(t.n)}">${TICK}</button><button class="t" data-a="tday" data-i="${t.id}"><b>${esc(t.n)}</b><small>${(q=>q?`<span class="mvd">${q.date<today()?'كانت '+DN[dow(q.date)]:dn2(q.date)+' '+clock(q.s)}</span> · `:'')(plan(t.id))}${dur(t.m)}${t.u?' · '+due(t.u):''}${t.at&&iso(new Date(t.at))<w?' · من أسبوع سابق':''}${plan(t.id)?'':' · اختر يوم'}</small></button><button class="go2" data-a="tgo" data-i="${t.id}">ابدأ</button><button class="xx" data-a="tdel" data-i="${t.id}" aria-label="حذف ${esc(t.n)}">×</button></div>`).join('')}</div>`:'')+
  (dn.length?`<div class="pan"><h3>أنجزتها هذا الأسبوع</h3>${dn.map(t=>`<div class="row dn"><button class="ck" data-a="tdone" data-i="${t.id}" aria-pressed="true" aria-label="رجّعها: ${esc(t.n)}">${TICK}</button><div class="t"><b>${esc(t.n)}</b></div></div>`).join('')}</div>`:'');
  $('tn').oninput=e=>TN=e.target.value;$('tn').onkeydown=e=>{if(e.key==='Enter')tadd()};$('tu').onchange=e=>TU=e.target.value;light()}
-function tadd(){const n=TN.trim();if(!n){$('tn').focus();return}TN='';const u=TU;TU='';put({['t_'+Date.now().toString(36)+Math.random().toString(36).slice(2,5)]:{n,m:TM,u,done:'',at:Date.now(),c:'me'}});$('tn').focus()}
+function tadd(){const n=TN.trim();if(!n){$('tn').focus();return}const id='t_'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),t={n,m:TM,u:TU,done:'',at:Date.now(),c:'me'},d=TD;TN='';TU='';TD='';
+ if(d){const{s,ch}=planDoc(id,t,d);put({[id]:t,...ch});toast(said(d,s))}else put({[id]:t});$('tn').focus()}
 function tdone(id){const t=docs[id],v=t.done?'':today(),ch={[id]:{...t,done:v}};items().filter(x=>x.tk===id&&x.date).forEach(x=>{const o=dcopy(x.date);o.done=o.done||{};if(v)o.done[x.id]=1;else delete o.done[x.id];ch['d_'+x.date]=o});put(ch)}
 /* put a task on a day: now, or at the start of a free gap */
 function place(id,d,at){const t=docs[id],old=items().find(x=>x.tk===id&&x.date&&!isDone(x.date,x.id)),n=now(),nid=old?old.id:'i_'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
@@ -241,12 +256,12 @@ let GP=null;function pickTask(d,s,e){const o=open_();if(!o.length){go({v:'tasks'
 function programs(){
  $('ttl').textContent='برامجي';G=[];const mo=modeOn(today());
  $('list').innerHTML=['gym','grow','food'].map(k=>{const c=CATS[k],L=c.links,st=css([c.c,c.d,c.l]);return L?`<button class="prg" style="${st}" data-a="prog" data-c="${k}"><span>${c.i}<b>${L[0][0]}</b>${c.n}</span></button>`:`<div class="prg off"><span>${c.i}<b>${c.n}</b>ملف هذا البرنامج غير مربوط بعد</span></div>`}).join('')+
- `<div class="pan"><h3>وضعي الآن</h3><div class="ch" style="margin:8px 0 14px">${Object.keys(MD).map(k=>`<button data-a="mode" data-i="${k}" aria-pressed="${mo===k}">${MD[k]}</button>`).join('')}</div><p style="margin:0 0 14px;color:var(--mute)">يبدّل جدولك من اليوم: لمن تخلص امتحاناتك اضغط «شغل».</p></div><div class="pan"><h3>مدخل المخبأ</h3><div class="row"><div class="t"><b>اضغط مطولاً للدخول</b><small>شاشة سوداء وحلقة تنفتح بإصبعك. للأجواء، وليست قفل حماية.</small></div><button class="go2" data-a="gate">${cset().gate?'أطفئه':'شغّله'}</button></div></div>`+goalPan()+'<div class="pan"><h3>نسخة احتياطية</h3><p style="margin:0 0 10px">جدولك محفوظ على هذا الهاتف فقط. انسخ بياناتك من وقت لوقت واحتفظ بها بالملاحظات.</p><textarea id="bk" aria-label="نص النسخة الاحتياطية" placeholder="الصق نسختك هنا"></textarea><div class="bb"><button data-a="copy">انسخ بياناتي</button><button data-a="back">رجّع من النص</button></div></div>'}
+ `<button class="pri wide" data-a="tour">شرح التطبيق</button><div class="pan" id="mpan"><h3>وضعي الآن</h3><div class="ch" style="margin:8px 0 14px">${Object.keys(MD).map(k=>`<button data-a="mode" data-i="${k}" aria-pressed="${mo===k}">${MD[k]}</button>`).join('')}</div><p style="margin:0 0 14px;color:var(--mute)">يبدّل جدولك من اليوم: لمن تخلص امتحاناتك اضغط «شغل».</p></div><div class="pan"><h3>مدخل المخبأ</h3><div class="row"><div class="t"><b>اضغط مطولاً للدخول</b><small>شاشة سوداء وحلقة تنفتح بإصبعك. للأجواء، وليست قفل حماية.</small></div><button class="go2" data-a="gate">${cset().gate?'أطفئه':'شغّله'}</button></div></div>`+goalPan()+'<div class="pan" id="bpan"><h3>نسخة احتياطية</h3><p style="margin:0 0 10px">جدولك محفوظ على هذا الهاتف فقط. انسخ بياناتك من وقت لوقت واحتفظ بها بالملاحظات.</p><textarea id="bk" aria-label="نص النسخة الاحتياطية" placeholder="الصق نسختك هنا"></textarea><div class="bb"><button data-a="copy">انسخ بياناتي</button><button data-a="back">رجّع من النص</button></div></div>'}
 const goalPan=()=>{const a=goals();return'<div class="pan"><h3>أهداف لوحة تطوري</h3>'+(a.length?a.map(m=>{const u=items().find(x=>x.p===m.id);return`<div class="row"><button class="t" data-a="goal" data-i="${esc(m.id)}"><b>${esc(m.n)}</b><small>${u?'مربوط بـ «'+esc(u.n)+'»':'اضغط حتى تضيفه للجدول'}</small></button><span class="dur">${esc(m.t)} بالأسبوع</span></div>`}).join(''):'<p style="margin:0 0 14px">ما وصلت أهدافك بعد. افتح لوحة تطوري من البطاقة أعلاه، واستورد نسختك الاحتياطية مرة واحدة. بعدها تظهر هنا.</p>')+'</div>'};
 async function copyAll(){const t=JSON.stringify(docs);$('bk').value=t;try{await navigator.clipboard.writeText(t);toast('انسخت')}catch(e){$('bk').select();toast('انسخ النص من المربع')}}
 function restore(txt){let o;try{o=JSON.parse(typeof txt==='string'?txt:$('bk').value)}catch(e){}
  const num=n=>Number.isFinite(n),ok=o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).length&&Object.entries(o).every(([k,v])=>v&&(/^i_\w+$/.test(k)?typeof v.n==='string'&&num(v.s)&&num(v.m)&&(typeof v.date==='string'||Array.isArray(v.days)):/^d_\d{4}-\d\d-\d\d$/.test(k)||k==='c_set'&&typeof v==='object'||/^t_\w+$/.test(k)&&typeof v.n==='string'&&num(v.m)));
- if(!ok){toast('النص غير صحيح. الصق النسخة كاملة.');return}const b={};for(const k in o)b[k]=docs[k]||null;const fst=!items().length;put(o);sync();if(fst||V.v!=='prog'){V={v:'week',m:'days',d:today(),k:today()};render();scrollTo(0,0)}else{programs()}toast(fst?'نظامك جاهز':'رجعت بياناتك',()=>put(b))}
+ if(!ok){toast('النص غير صحيح. الصق النسخة كاملة.');return}const b={};for(const k in o)b[k]=docs[k]||null;const fst=!items().length;put(o);sync();if(fst||V.v!=='prog'){V={v:'week',m:'days',d:today(),k:today()};render();scrollTo(0,0)}else{programs()}toast(fst?'نظامك جاهز':'رجعت بياناتك',()=>put(b));if(fst)setTimeout(firstTour,900)}
 function groups(){
  if(V.v==='day')return on(V.d).map(x=>{const c=cat(x.c);return{k:x.id,n:x.n,ic:c.i,col:[c.c,c.d,c.l],m:x.m,s:x.s,x,d:V.d,sub:clock(x.s)+' – '+clock(x.s+x.m),nn:recipe(V.d,x.id)}});
  const W=[...Array(7)].map((_,i)=>plus(wk(V.d),i));
@@ -340,7 +355,7 @@ function openTab(k){if(k==='day')openDay(today());else if(k==='prog'||k==='tasks
 $('prog').onclick=()=>program($('prog').dataset.c);
 $('add').onclick=()=>edit();
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]'),c=e.target.closest('.card');
- if(b){const s=b.dataset;if(s.a==='tab')openTab(s.k);if(s.a==='tadd')tadd();if(s.a==='tm'){TM=+s.i;tasksView()}if(s.a==='tdone')tdone(s.i);if(s.a==='tgo')place(s.i,today());if(s.a==='tdel'){const o=docs[s.i];undo1({[s.i]:null},'انحذفت',{[s.i]:o})}if(s.a==='any'){const o=open_();const t=o[Math.floor(Math.random()*o.length)];GP=[today()];one(t)}if(s.a==='gap')pickTask(V.d,+s.s,+s.e);if(s.a==='exam')exam();if(s.a==='mode')mode(s.i);if(s.a==='gate'){put({c_set:{...cset(),gate:!cset().gate}});programs()}if(s.a==='paste')paste();if(s.a==='boot')boot();if(s.a==='goal')goal(s.i);if(s.a==='copy')copyAll();if(s.a==='back')restore();if(s.a==='tick')tick(s.d,s.i);if(s.a==='edit')edit(s.i);if(s.a==='new')edit();if(s.a==='prog')program(s.c);
+ if(b){const s=b.dataset;if(s.a==='tab')openTab(s.k);if(s.a==='tadd')tadd();if(s.a==='tm'){TM=+s.i;tasksView()}if(s.a==='td'){TD=s.i;const y=$('td').scrollLeft;tasksView();$('td').scrollLeft=y}if(s.a==='tday')dayFor(s.i);if(s.a==='dset')setDay(s.i);if(s.a==='tour')tour();if(s.a==='tdone')tdone(s.i);if(s.a==='tgo')place(s.i,today());if(s.a==='tdel'){const o=docs[s.i],q=plan(s.i),c={[s.i]:null},b={[s.i]:o};if(q){c[q.id]=null;b[q.id]=docs[q.id]}undo1(c,'انحذفت',b)}if(s.a==='any'){const o=open_();const t=o[Math.floor(Math.random()*o.length)];GP=[today()];one(t)}if(s.a==='gap')pickTask(V.d,+s.s,+s.e);if(s.a==='exam')exam();if(s.a==='mode')mode(s.i);if(s.a==='gate'){put({c_set:{...cset(),gate:!cset().gate}});programs()}if(s.a==='paste')paste();if(s.a==='boot')boot();if(s.a==='goal')goal(s.i);if(s.a==='copy')copyAll();if(s.a==='back')restore();if(s.a==='tick')tick(s.d,s.i);if(s.a==='edit')edit(s.i);if(s.a==='new')edit();if(s.a==='prog')program(s.c);
   if(s.a==='open'){if(V.v==='week')openDay(s.d,s.i);else{const i=G.findIndex(g=>g.k===s.i);const y=G[i]&&G[i].x;if(y&&V.d===today()&&!y.fx&&y.s+y.m<=now()&&!isDone(V.d,y.id)){jump(i);mover(V.d,y.id)}else if(i===act)edit(s.i);else jump(i)}}}
  else if(c){const i=+c.dataset.n;i===act?openCard(i):jump(i)}});
 
@@ -434,7 +449,7 @@ $('rec').onclick=recipes;
 
 function undo1(ch,t,b){put(ch);toast(t,()=>put(b))}
 function one(t){$('gt').textContent='شنو رأيك بهاي؟';$('gl').innerHTML=`<p class="big1">${esc(t.n)}</p><p>${dur(t.m)}${t.u?' · '+due(t.u):''}</p><div class="act"><button class="pri" data-g="go" data-i="${t.id}">يلا، ابدأ</button><button class="del2" data-g="more">غيرها</button></div>`;$('gp').showModal()}
-$('gx').onclick=()=>$('gp').close();
+$('gx').onclick=()=>$('gp').close();$('dyx').onclick=()=>$('dy').close();
 $('gl').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('gp').close();if(b.dataset.g==='more'){const o=open_(),c=o.filter(t=>t.n!==$('gl').querySelector('.big1').textContent),t=(c.length?c:o);one(t[Math.floor(Math.random()*t.length)])}else if(b.dataset.g==='go')place(b.dataset.i,today());else place(b.dataset.i,GP[0],GP[1])};
 function exam(){const id='i_ex'+V.d.replace(/-/g,'');put({[id]:{n:'امتحان',c:'uni',date:V.d,s:510,m:330,o:'',fx:true,pad:30}});toast('انضاف الامتحان. عدّل ساعته بالقلم.')}
 function mode(k){const m={...cset().mode};m[today()]=k;put({c_set:{...cset(),mode:m}});programs();toast('وضعك من اليوم: '+MD[k])}
@@ -450,22 +465,55 @@ function boot(){const t=i=>{const m=/^(\d\d):(\d\d)/.exec($(i).value);return m?+
  if(f!==null&&!(m>=5&&m<=600)){$('se').textContent='اكتب مدة الطبخ بالدقائق.';return}
  if(g!==null)GYM.forEach(([n,d],i)=>ch['i_gym'+i]={n,c:'gym',days:[i],s:g,m:d,o:'',from:w,to:''});
  if(f!==null)ch.i_food={n:'الطبخ',c:'food',days:[0,1,2,3,4,5,6],s:f,m,o:'',from:w,to:''};
- V={v:'week',m:'days',d:today(),k:today()};put(ch);scrollTo(0,0);toast('جدولك جاهز')}
+ V={v:'week',m:'days',d:today(),k:today()};put(ch);scrollTo(0,0);toast('جدولك جاهز');setTimeout(firstTour,900)}
 
 setInterval(()=>{if(V.v==='day'&&V.d===today()&&!raf)raf=requestAnimationFrame(draw)},60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!document.querySelector('dialog[open]')&&!(V.v==='prog')){sync();if(items().length)render()}});
+/* guided tour over the real buttons; it never changes data */
+const TOUR=[
+ [()=>openTab('days'),'#ring','أسبوعك بحلقة وحدة','كل النقاط هي ساعات أسبوعك. الجزء المضيء هو حصة اليوم المختار، وبالنص تشوف كم أنجزت.'],
+ [null,'.card.on','كل بطاقة يوم','اسحب يمين ويسار بين الأيام. اضغط البطاقة حتى تدخل لليوم وتتحكم بساعاته.'],
+ [()=>openDay(today()),'#ring','يومك على 24 ساعة','هنا الحلقة ساعة كاملة. النقاط المضيئة هي وقت الواجب، والخط الأبيض هو الوقت الآن.'],
+ [null,'.card.on','بطاقة الواجب','اضغط الدائرة لمن تخلص. القلم يعدّل الاسم والساعة والأيام.'],
+ [null,'#mvb','ما گدرت بوقته؟','اضغط «انقل الوقت» واختار العصر أو الليل أو اليوم الجاي. جدولك الأسبوعي ما يتغير.'],
+ [null,'.row.fr','وقت فراغك','كل فراغ محسوب بمدته. اضغط عليه وحط بيه مهمة، أو خليه راحة.'],
+ [null,'#add','إضافة موعد','لأي شي جديد: مرة وحدة، أو يتكرر كل أسبوع.'],
+ [()=>openTab('tasks'),'.tf','مهام الأسبوع','اكتب المهمة ومدتها، واختار اليوم. إذا تركتها «بأي وقت» تنتظرك بالقائمة لمن تفرغ.'],
+ [null,'[data-a=any]','ما تعرف شتسوي؟','اضغط هنا ويختار لك وحدة. ما عجبتك؟ اضغط «غيرها».'],
+ [()=>openTab('cats'),'#ring','وين راح وقتك؟','«المجالات» تبين كم ساعة للتمرين والطهي والتطور والدراسة.'],
+ [()=>openTab('prog'),'.prg','برامجك كلها هنا','افتح الجيم والتطور والطهي من هنا، وليس من أيقوناتها، حتى تنتقل علامة «منجز» بينها.'],
+ [null,'#mpan','وضع أسبوعك','امتحانات، دوام، شغل، أو عطلة. ضغطة وحدة تبدّل الجدول كله.'],
+ [null,'#bpan','احفظ نسخة','جدولك على هذا الهاتف فقط. انسخ بياناتك كل فترة والصقها بالملاحظات.']];
+let TI=-1;
+function tour(){TI=-1;$('tour').hidden=false;step(1)}
+function endTour(){$('tour').hidden=true;try{localStorage.setItem('jadwal-tour','1')}catch(e){}openTab('days')}
+function step(n){let i=TI+n;
+ /* going back may need the screen that an earlier step opened */
+ const show=()=>{if(i<0){i=0}if(i>=TOUR.length)return endTour();let j=i;if(n<0){while(j>0&&!TOUR[j][0])j--;TOUR[j][0]()}else if(TOUR[i][0])TOUR[i][0]();
+  const el=document.querySelector(TOUR[i][1]);
+  if(!el||!el.getClientRects().length){if(i+n<0)return;i+=n;return show()}
+  TI=i;const fx=getComputedStyle(el).position==='fixed';if(!fx){const b=el.getBoundingClientRect(),y=scrollY+b.top;scrollTo({top:y+b.height<innerHeight-80?0:Math.max(0,y-90),behavior:'instant'})}
+  $('tt').textContent=TOUR[i][2];$('tx').textContent=TOUR[i][3];$('tc').textContent=(i+1)+' / '+TOUR.length;$('tnx').textContent=i===TOUR.length-1?'يلا نبدأ':'التالي';$('tbk').hidden=i===0;aim();clearTimeout(step.t);step.t=setTimeout(()=>{aim();step.t=setTimeout(aim,450)},400);$('tnx').focus({preventScroll:true})};
+ show()}
+function aim(){if(TI<0||$('tour').hidden)return;const el=document.querySelector(TOUR[TI][1]);if(!el)return;const b=el.getBoundingClientRect(),g=8,H=innerHeight,t=Math.max(4,b.top-g),bt=Math.min(H-4,b.bottom+g),sp=$('spot').style,tip=$('tip'),h=tip.offsetHeight;
+ sp.left=b.left-g+'px';sp.top=t+'px';sp.width=b.width+g*2+'px';sp.height=Math.max(20,bt-t)+'px';sp.borderRadius=TOUR[TI][1]==='#ring'||TOUR[TI][1]==='#add'?'50%':'';
+ const below=H-bt-16>=h,y=below?bt+16:t-16>=h?t-16-h:H-h-16;tip.style.top=Math.max(12,y)+'px'}
+$('tnx').onclick=()=>TI===TOUR.length-1?endTour():step(1);$('tbk').onclick=()=>step(-1);$('tsk').onclick=endTour;addEventListener('resize',aim);
+document.addEventListener('keydown',e=>{if(!$('tour').hidden&&e.key==='Escape')endTour()});
+const firstTour=()=>{let d=1;try{d=localStorage.getItem('jadwal-tour')}catch(e){}if(!d&&items().length&&$('gate').hidden&&$('tour').hidden&&!document.querySelector('dialog[open]'))tour()};
+
 /* the hideout door: hold until the ring closes */
 {const ga=$('gate'),gb=$('gb'),gc=$('gc'),x=gc.getContext('2d');let v=0,hold=false,rf=0,away=0;
  function paintG(){const w=gc.clientWidth,k=Math.min(3,devicePixelRatio||1);if(w&&gc.width!==Math.round(w*k))gc.width=gc.height=Math.round(w*k);const s=w/1.24,C=w/2,R=s/2;x.setTransform(k,0,0,k,0,0);x.clearRect(0,0,w,w);
   for(const p of P){const an=p.a*Math.PI*2-Math.PI/2,X=C+Math.cos(an)*p.r*R,Y=C+Math.sin(an)*p.r*R,l=p.a%1<v;if(l){const d=s*.12;x.globalCompositeOperation='lighter';x.drawImage(glow('#3a35ff'),X-d/2,Y-d/2,d,d);x.globalCompositeOperation='source-over'}x.fillStyle=l?'#fff':'rgba(255,255,255,.2)';x.beginPath();x.arc(X,Y,s*(l?.0095:.0036),0,7);x.fill()}
-  v=Math.max(0,Math.min(1,v+(hold?.022:-.04)));if(v>=1){hold=false;rf=0;try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}ga.classList.add('out');setTimeout(()=>{ga.hidden=true;v=0},still.matches?0:500);return}
+  v=Math.max(0,Math.min(1,v+(hold?.022:-.04)));if(v>=1){hold=false;rf=0;try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}ga.classList.add('out');setTimeout(()=>{ga.hidden=true;v=0;firstTour()},still.matches?0:500);return}
   rf=hold||v>0?requestAnimationFrame(paintG):0}
  const down=e=>{e.preventDefault();hold=true;if(!rf)rf=requestAnimationFrame(paintG)},up=()=>hold=false;
  gb.addEventListener('pointerdown',down);for(const n of['pointerup','pointercancel','pointerleave'])gb.addEventListener(n,up);gb.addEventListener('contextmenu',e=>e.preventDefault());
  gb.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&!hold)down(e)});gb.addEventListener('keyup',up);
  const shut=()=>{if(!cset().gate||!ga.hidden)return;v=0;ga.hidden=false;ga.classList.remove('out');paintG()};
  document.addEventListener('visibilitychange',()=>{if(document.hidden)away=Date.now();else if(away&&Date.now()-away>3e5&&!document.querySelector('dialog[open]'))shut()});
- setTimeout(shut,0)}
+ setTimeout(()=>{shut();if(ga.hidden)firstTour()},0)}
 sync();render();
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}
 if('serviceWorker'in navigator&&/^http/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});

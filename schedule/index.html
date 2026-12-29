@@ -73,7 +73,7 @@ header button svg{width:22px}
 </style>
 <section id="car" tabindex="0" aria-label="البطاقات"></section>
 <div id="dots" aria-hidden="true"></div>
-<div id="pb"><button id="mvb" hidden>انقل الوقت</button><button id="rec" hidden></button><button id="prog" hidden></button></div>
+<div id="pb"><button id="mvb" hidden>أجّل أو انقل</button><button id="rec" hidden></button><button id="prog" hidden></button></div>
 
 <style>
 main{max-width:560px;margin:18px auto 0;padding:0 16px;min-height:66vh}
@@ -131,6 +131,8 @@ dialog input,dialog textarea{width:100%;min-height:48px;padding:10px 14px;border
 .rr{display:block;width:100%;text-align:start;padding:12px 0;border-top:1px solid rgba(255,255,255,.08);min-height:56px}.rr small{display:block;color:var(--mute);font-size:14px}#rl{margin-top:10px}
 .wide{display:block;width:100%;margin:0 0 16px}.ln{min-height:48px;border:1px dashed var(--line);border-radius:99px;color:var(--mute)}
 .tf{padding:16px}.tf input{width:100%;min-height:48px;padding:10px 14px;border-radius:16px;border:1px solid var(--line);background:#08080b;font-size:16px;color:var(--ink)}.tf .ch{margin:10px 0}.tf .ch button,.tf label{margin:0}.tf .two{align-items:end;margin-top:4px}
+.nowc{padding:16px 18px;border-color:color-mix(in srgb,var(--c) 55%,transparent);background:radial-gradient(90% 120% at 0 110%,var(--d),transparent),var(--panel)}.nowc small{color:var(--l);font-size:14px}.nowc>b{display:block;font-size:24px;line-height:1.35;margin-bottom:12px;overflow-wrap:anywhere}.bb2{display:flex;gap:10px}
+#mvq{margin-bottom:10px}#mvq button{flex-direction:column;gap:0;justify-content:center;min-height:52px;font-weight:600}#mvq small{font-weight:400;font-size:13px;color:var(--mute)}
 .rv{padding:18px}.rv h2{margin:0;font-size:20px}.rvh{display:flex;align-items:center;gap:14px}.rvh>div{flex:1}.rvh small{color:var(--mute)}
 .mk{display:grid;place-items:center;width:62px;height:62px;border-radius:50%;font-size:25px;border:2px solid var(--k);box-shadow:0 0 18px -2px var(--k),inset 0 0 14px -4px var(--k);flex:none}
 .ten{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:14px}.ten button{min-height:48px;border-radius:18px;border:1px solid var(--line);font-weight:600;font-size:18px}.ten button[aria-pressed=true]{background:var(--k);border-color:var(--k);color:#08080b;box-shadow:0 0 20px -2px var(--k)}
@@ -166,7 +168,7 @@ dialog input,dialog textarea{width:100%;min-height:48px;padding:10px 14px;border
   <div id="pgbox"></div>
 </dialog>
 
-<dialog id="mv" aria-labelledby="mvt"><div class="top"><h2 id="mvt"></h2><button id="mvx">إغلاق</button></div><p id="mvi"></p><div id="mvs"></div>
+<dialog id="mv" aria-labelledby="mvt"><div class="top"><h2 id="mvt"></h2><button id="mvx">إغلاق</button></div><p id="mvi"></p><div class="ch" id="mvq"></div><p class="lb2">أو بأول وقت فارغ</p><div id="mvs"></div>
 <label for="mvc">ساعة ثانية</label><div class="two"><input id="mvc" type="time"><button class="pri" id="mvo">انقل</button></div><p id="mve" role="alert"></p><div class="ch" id="mva"></div></dialog>
 <dialog id="dy" aria-labelledby="dyt"><div class="top"><h2 id="dyt"></h2><button id="dyx">إغلاق</button></div><p class="lb2">أي يوم تسويها؟ أحطها بأول وقت فارغ.</p><div class="ch" id="dyc"></div></dialog>
 <div id="tour" role="dialog" aria-modal="true" aria-labelledby="tt" hidden><i id="spot"></i><div id="tip"><h2 id="tt"></h2><p id="tx"></p><div class="tb"><button class="pri" id="tnx"></button><button id="tbk">رجوع</button><span id="tc"></span><button id="tsk">تخطي</button></div></div></div>
@@ -216,7 +218,7 @@ const MD={exam:'امتحانات',uni:'دوام',work:'شغل',off:'عطلة'};
 const cset=()=>docs.c_set||{};
 const modeOn=d=>{const m=cset().mode||{},k=Object.keys(m).filter(x=>x<=d).sort().at(-1);return k?m[k]:null};
 const day0=d=>modeOn(d)==='work'?360:420;
-const on=d=>{const mo=modeOn(d);const s=dayDoc(d).skip||{},mv=dayDoc(d).mv||{},w=dow(d);return items().filter(x=>(x.date?x.date===d:(x.days||[]).includes(w)&&(!x.from||x.from<=d)&&(!x.to||d<x.to))&&!s[x.id]&&(x.date||!x.md||!x.md.length||!mo||x.md.includes(mo))).map(x=>Number.isFinite(mv[x.id])?{...x,s:mv[x.id],s0:x.s}:x).sort((a,b)=>a.s-b.s||a.m-b.m)};
+const on=d=>{const mo=modeOn(d);const s=dayDoc(d).skip||{},mv=dayDoc(d).mv||{},sh=dayDoc(d).sh||{},w=dow(d);return items().filter(x=>(x.date?x.date===d:(x.days||[]).includes(w)&&(!x.from||x.from<=d)&&(!x.to||d<x.to))&&!s[x.id]&&(x.date||!x.md||!x.md.length||!mo||x.md.includes(mo))).map(x=>Number.isFinite(mv[x.id])?{...x,s:mv[x.id],s0:x.s}:x).map(x=>sh[x.id]&&sh[x.id]<x.m?{...x,m:sh[x.id],m0:x.m}:x).sort((a,b)=>a.s-b.s||a.m-b.m)};
 const isDone=(d,id)=>!!(dayDoc(d).done||{})[id];
 const sum=a=>a.reduce((t,x)=>t+x.m,0);
 function tick(d,id){const x0=docs[id];const o=JSON.parse(JSON.stringify(dayDoc(d)));o.done=o.done||{};if(o.done[id])delete o.done[id];else{o.done[id]=1;try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}}if(x0&&x0.p)toBoard(d,x0.p,!!o.done[id]);const c={['d_'+d]:o};if(x0&&x0.tk&&docs[x0.tk])c[x0.tk]={...docs[x0.tk],done:o.done[id]?d:''};put(c)}
@@ -261,12 +263,13 @@ let GP=null;function pickTask(d,s,e){const o=open_();if(!o.length){go({v:'tasks'
 function programs(){
  $('ttl').textContent='برامجي';G=[];const mo=modeOn(today());
  $('list').innerHTML=['gym','grow','food'].map(k=>{const c=CATS[k],L=c.links,st=css([c.c,c.d,c.l]);return L?`<button class="prg" style="${st}" data-a="prog" data-c="${k}"><span>${c.i}<b>${L[0][0]}</b>${c.n}</span></button>`:`<div class="prg off"><span>${c.i}<b>${c.n}</b>ملف هذا البرنامج غير مربوط بعد</span></div>`}).join('')+
- `<button class="pri wide" data-a="tour">شرح التطبيق</button><div class="pan" id="mpan"><h3>وضعي الآن</h3><div class="ch" style="margin:8px 0 14px">${Object.keys(MD).map(k=>`<button data-a="mode" data-i="${k}" aria-pressed="${mo===k}">${MD[k]}</button>`).join('')}</div><p style="margin:0 0 14px;color:var(--mute)">يبدّل جدولك من اليوم: لمن تخلص امتحاناتك اضغط «شغل».</p></div><div class="pan"><h3>مدخل المخبأ</h3><div class="row"><div class="t"><b>اضغط مطولاً للدخول</b><small>شاشة سوداء وحلقة تنفتح بإصبعك. للأجواء، وليست قفل حماية.</small></div><button class="go2" data-a="gate">${cset().gate?'أطفئه':'شغّله'}</button></div></div>`+goalPan()+'<div class="pan" id="bpan"><h3>نسخة احتياطية</h3><p style="margin:0 0 10px">جدولك محفوظ على هذا الهاتف فقط. انسخ بياناتك من وقت لوقت واحتفظ بها بالملاحظات.</p><textarea id="bk" aria-label="نص النسخة الاحتياطية" placeholder="الصق نسختك هنا"></textarea><div class="bb"><button data-a="copy">انسخ بياناتي</button><button data-a="back">رجّع من النص</button></div></div>'}
+ `<button class="pri wide" data-a="tour">شرح التطبيق</button><div class="pan" id="mpan"><h3>وضعي الآن</h3><div class="ch" style="margin:8px 0 14px">${Object.keys(MD).map(k=>`<button data-a="mode" data-i="${k}" aria-pressed="${mo===k}">${MD[k]}</button>`).join('')}</div><p style="margin:0 0 14px;color:var(--mute)">يبدّل جدولك من اليوم: لمن تخلص امتحاناتك اضغط «شغل».</p></div><div class="pan"><h3>مدخل المخبأ</h3><div class="row"><div class="t"><b>اضغط مطولاً للدخول</b><small>شاشة سوداء وحلقة تنفتح بإصبعك. للأجواء، وليست قفل حماية.</small></div><button class="go2" data-a="gate">${cset().gate?'أطفئه':'شغّله'}</button></div></div>`+goalPan()+'<div class="pan" id="bpan"><h3>نسخة احتياطية</h3><p style="margin:0 0 10px">جدولك محفوظ على هذا الهاتف فقط. انسخ بياناتك من وقت لوقت واحتفظ بها بالملاحظات.</p><textarea id="bk" aria-label="نص النسخة الاحتياطية" placeholder="الصق نسختك هنا"></textarea><div class="bb"><button data-a="copy">انسخ بياناتي</button><button data-a="back">رجّع من النص</button><button data-a="paste">الصق من Claude</button></div></div>'}
 const goalPan=()=>{const a=goals();return'<div class="pan"><h3>أهداف لوحة تطوري</h3>'+(a.length?a.map(m=>{const u=items().find(x=>x.p===m.id);return`<div class="row"><button class="t" data-a="goal" data-i="${esc(m.id)}"><b>${esc(m.n)}</b><small>${u?'مربوط بـ «'+esc(u.n)+'»':'اضغط حتى تضيفه للجدول'}</small></button><span class="dur">${esc(m.t)} بالأسبوع</span></div>`}).join(''):'<p style="margin:0 0 14px">ما وصلت أهدافك بعد. افتح لوحة تطوري من البطاقة أعلاه، واستورد نسختك الاحتياطية مرة واحدة. بعدها تظهر هنا.</p>')+'</div>'};
 async function copyAll(){const t=JSON.stringify(docs);$('bk').value=t;try{await navigator.clipboard.writeText(t);toast('انسخت')}catch(e){$('bk').select();toast('انسخ النص من المربع')}}
 function restore(txt){let o;try{o=JSON.parse(typeof txt==='string'?txt:$('bk').value)}catch(e){}
+ let gone=[];if(o&&(o.set||o.add)){gone=(Array.isArray(o.del)?o.del:[]).filter(k=>/^i_\w+$/.test(k)&&docs[k]);const a=o.add||{},m={};for(const k in a)if(!docs[k])m[k]=a[k];o={...m,...o.set};if(o.c_set)o.c_set={...a.c_set,...docs.c_set,...o.c_set}}
  const num=n=>Number.isFinite(n),ok=o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).length&&Object.entries(o).every(([k,v])=>v&&(/^i_\w+$/.test(k)?typeof v.n==='string'&&num(v.s)&&num(v.m)&&(typeof v.date==='string'||Array.isArray(v.days)):/^d_\d{4}-\d\d-\d\d$/.test(k)||k==='c_set'&&typeof v==='object'||/^t_\w+$/.test(k)&&typeof v.n==='string'&&num(v.m)));
- if(!ok){toast('النص غير صحيح. الصق النسخة كاملة.');return}const b={};for(const k in o)b[k]=docs[k]||null;const fst=!items().length;put(o);sync();if(fst||V.v!=='prog'){V={v:'week',m:'days',d:today(),k:today()};render();scrollTo(0,0)}else{programs()}toast(fst?'نظامك جاهز':'رجعت بياناتك',()=>put(b));if(fst)setTimeout(firstTour,900)}
+ if(!ok){toast('النص غير صحيح. الصق النسخة كاملة.');return}for(const k of gone)o[k]=null;const b={};for(const k in o)b[k]=docs[k]||null;const fst=!items().length;put(o);sync();if(fst||V.v!=='prog'){V={v:'week',m:'days',d:today(),k:today()};render();scrollTo(0,0)}else{programs()}toast(fst?'نظامك جاهز':'رجعت بياناتك',()=>put(b));if(fst)setTimeout(firstTour,900)}
 function groups(){
  if(V.v==='day')return on(V.d).map(x=>{const c=cat(x.c);return{k:x.id,n:x.n,ic:c.i,col:[c.c,c.d,c.l],m:x.m,s:x.s,x,d:V.d,sub:clock(x.s)+' – '+clock(x.s+x.m),nn:recipe(V.d,x.id)}});
  const W=[...Array(7)].map((_,i)=>plus(wk(V.d),i));
@@ -303,10 +306,11 @@ function list(g){
  let h='';
  if(V.v==='day'){const a=on(V.d);
   const fr=gaps(V.d).filter(q=>V.d>today()||V.d===today()&&q[1]>now()+15).map(q=>[V.d===today()?Math.max(q[0],Math.ceil(now()/5)*5):q[0],q[1]]),ft=fr.reduce((t,q)=>t+q[1]-q[0],0);
-  const rs=a.map((x,i)=>{const o=a.find((y,j)=>j<i&&y.s+y.m>x.s),nw=V.d===today()&&x.s<=now()&&now()<x.s+x.m;return [x.s,row(V.d,x,`${clock(x.s)}${x.fx?' · ثابت':''}${x.pad?' · والطريق '+dur(x.pad)+' قبل وبعد':''}${x.s0!==undefined?' <span class="mvd">منقول</span>':''}${nw?' · الآن':''}${V.d===today()&&!x.fx&&x.s+x.m<=now()&&!isDone(V.d,x.id)?' <span class="mvd">فات وقته، انقله</span>':''}${o?` <span class="bad">يتداخل مع ${esc(o.n)}</span>`:''}`,g&&x.id===g.k)]}).concat(fr.map(([p,q])=>[p,`<div class="row fr"><i></i><button class="t" data-a="gap" data-s="${p}" data-e="${q}"><b>فراغ ${dur(q-p)}</b><small>${clock(p)} – ${clock(q)}</small></button><span class="dur">اختر مهمة</span></div>`])).sort((p,q)=>p[0]-q[0]).map(q=>q[1]).join('');
+  const rs=a.map((x,i)=>{const o=a.find((y,j)=>j<i&&y.s+y.m>x.s),nw=V.d===today()&&x.s<=now()&&now()<x.s+x.m;return [x.s,row(V.d,x,`${clock(x.s)}${x.fx?' · ثابت':''}${x.m0?' <span class="mvd">مصغّر</span>':''}${x.pad?' · والطريق '+dur(x.pad)+' قبل وبعد':''}${x.s0!==undefined?' <span class="mvd">منقول</span>':''}${nw?' · الآن':''}${V.d===today()&&!x.fx&&x.s+x.m<=now()&&!isDone(V.d,x.id)?' <span class="mvd">فات وقته، انقله</span>':''}${o?` <span class="bad">يتداخل مع ${esc(o.n)}</span>`:''}`,g&&x.id===g.k)]}).concat(fr.map(([p,q])=>[p,`<div class="row fr"><i></i><button class="t" data-a="gap" data-s="${p}" data-e="${q}"><b>فراغ ${dur(q-p)}</b><small>${clock(p)} – ${clock(q)}</small></button><span class="dur">اختر مهمة</span></div>`])).sort((p,q)=>p[0]-q[0]).map(q=>q[1]).join('');
   h=a.length?`${ft?`<p class="ftot">${V.d===today()?'باقي لك':'عندك'} <b>${dur(ft)}</b> فراغ${V.d===today()?' اليوم':''}</p>`:''}<div class="pan">${rs}</div>`:empty('هذا اليوم فارغ. ابدأ بأول واجب وحدد ساعته.');
   if(modeOn(V.d)==='exam'&&!a.some(x=>x.c==='uni'))h+='<button class="wide ln" data-a="exam">عندي امتحان هذا اليوم</button>'}
  else{h=g&&g.r.length?`<div class="pan">${g.r.map(e=>row(e.d,e.x,(V.m==='cats'?DN[dow(e.d)]+' · ':'')+clock(e.x.s))).join('')}</div>`:empty(G.length?'ما عندك شيء بهذا اليوم.':'أسبوعك فارغ. أضف أول واجب وحدد يومه وساعته.');}
+ if(items().length&&(V.v==='day'?V.d===today():V.m==='days'&&wk(V.d)===wk(today())))h=nowCard()+h;
  if(!items().length)h=first();
  else if(V.v==='day'){const d=V.d===today()&&now()<300?plus(V.d,-1):V.d;if(d<=today())h+=review(d)}
  else if(V.m==='days')h+=weekReview();
@@ -363,7 +367,7 @@ function openTab(k){if(k==='day')openDay(today());else if(k==='prog'||k==='tasks
 $('prog').onclick=()=>program($('prog').dataset.c);
 $('add').onclick=()=>edit();
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]'),c=e.target.closest('.card');
- if(b){const s=b.dataset;if(s.a==='tab')openTab(s.k);if(s.a.startsWith('rv')){rvAct(s.a,s);return}if(s.a==='tadd')tadd();if(s.a==='tm'){TM=+s.i;tasksView()}if(s.a==='td'){TD=s.i;const y=$('td').scrollLeft;tasksView();$('td').scrollLeft=y}if(s.a==='tday')dayFor(s.i);if(s.a==='dset')setDay(s.i);if(s.a==='tour')tour();if(s.a==='tdone')tdone(s.i);if(s.a==='tgo')place(s.i,today());if(s.a==='tdel'){const o=docs[s.i],q=plan(s.i),c={[s.i]:null},b={[s.i]:o};if(q){c[q.id]=null;b[q.id]=docs[q.id]}undo1(c,'انحذفت',b)}if(s.a==='any'){const o=open_();const t=o[Math.floor(Math.random()*o.length)];GP=[today()];one(t)}if(s.a==='gap')pickTask(V.d,+s.s,+s.e);if(s.a==='exam')exam();if(s.a==='mode')mode(s.i);if(s.a==='gate'){put({c_set:{...cset(),gate:!cset().gate}});programs()}if(s.a==='paste')paste();if(s.a==='boot')boot();if(s.a==='goal')goal(s.i);if(s.a==='copy')copyAll();if(s.a==='back')restore();if(s.a==='tick')tick(s.d,s.i);if(s.a==='edit')edit(s.i);if(s.a==='new')edit();if(s.a==='prog')program(s.c);
+ if(b){const s=b.dataset;if(s.a==='tab')openTab(s.k);if(s.a.startsWith('rv')){rvAct(s.a,s);return}if(s.a==='later'){mover(today(),s.i);return}if(s.a==='tadd')tadd();if(s.a==='tm'){TM=+s.i;tasksView()}if(s.a==='td'){TD=s.i;const y=$('td').scrollLeft;tasksView();$('td').scrollLeft=y}if(s.a==='tday')dayFor(s.i);if(s.a==='dset')setDay(s.i);if(s.a==='tour')tour();if(s.a==='tdone')tdone(s.i);if(s.a==='tgo')place(s.i,today());if(s.a==='tdel'){const o=docs[s.i],q=plan(s.i),c={[s.i]:null},b={[s.i]:o};if(q){c[q.id]=null;b[q.id]=docs[q.id]}undo1(c,'انحذفت',b)}if(s.a==='any'){const o=open_();const t=o[Math.floor(Math.random()*o.length)];GP=[today()];one(t)}if(s.a==='gap')pickTask(V.d,+s.s,+s.e);if(s.a==='exam')exam();if(s.a==='mode')mode(s.i);if(s.a==='gate'){put({c_set:{...cset(),gate:!cset().gate}});programs()}if(s.a==='paste')paste();if(s.a==='boot')boot();if(s.a==='goal')goal(s.i);if(s.a==='copy')copyAll();if(s.a==='back')restore();if(s.a==='tick')tick(s.d,s.i);if(s.a==='edit')edit(s.i);if(s.a==='new')edit();if(s.a==='prog')program(s.c);
   if(s.a==='open'){if(V.v==='week')openDay(s.d,s.i);else{const i=G.findIndex(g=>g.k===s.i);const y=G[i]&&G[i].x;if(y&&V.d===today()&&!y.fx&&y.s+y.m<=now()&&!isDone(V.d,y.id)){jump(i);mover(V.d,y.id)}else if(i===act)edit(s.i);else jump(i)}}}
  else if(c){const i=+c.dataset.n;i===act?openCard(i):jump(i)}});
 
@@ -432,14 +436,15 @@ function slot(d,x,a,b){const o=on(d).filter(y=>y.id!==x.id),t=d===today()?Math.c
  for(let s=Math.max(a,t);s<b&&s+x.m<=1440;s+=15)if(!o.some(y=>s-(x.pad||0)<y.s+y.m+(y.pad||0)&&y.s-(y.pad||0)<s+x.m+(x.pad||0)))return s;
  return null}
 function mover(d,id){const x=on(d).find(x=>x.id===id);if(!x)return;MV={d,id};$('mvt').textContent='متى يناسبك؟';$('mve').textContent='';
- $('mvi').textContent=x.n+' · '+dur(x.m)+' · موعده '+clock(x.s);$('mvc').value=hhmm(x.s);
+ $('mvi').textContent=x.n+' · '+dur(x.m)+' · موعده '+clock(x.s);$('mvc').value=hhmm(x.s);const bs=Math.max(x.s,d===today()?Math.ceil(now()/5)*5:0);$('mvq').innerHTML=[60,120,180].filter(k=>bs+k+x.m<=1440).map(k=>`<button data-s="${bs+k}">بعد ${k===60?'ساعة':k===120?'ساعتين':'3 ساعات'}<small>${clock(bs+k)}</small></button>`).join('')+(x.m0?'<button data-m="full">رجّع مدته كاملة</button>':x.m>10?'<button data-m="mini">10 دقائق تكفي<small>بيوم مزدحم</small></button>':'');
  $('mvs').innerHTML=PER.map(([n,a,b])=>{const s=slot(d,x,a,b),gone=d===today()&&now()>=b-15,here=x.s>=a&&x.s<b&&s===x.s;return`<button data-s="${s}" ${s===null||here?'disabled':''}>${n}<span>${here?'وقته الحالي':s===null?(gone?'فات':'ما بيه وقت فارغ'):clock(s)}</span></button>`}).join('');
  $('mva').innerHTML=(x.s0!==undefined?`<button data-m="back">رجّعه لوقته: ${clock(x.s0)}</button>`:'')+`<button data-m="next">انقله إلى ${DN[dow(plus(d,1))]}</button><button data-m="skip">ألغِه هذا اليوم</button>`;
  $('mv').showModal()}
 const dcopy=d=>JSON.parse(JSON.stringify(dayDoc(d)));
 function moveDone(ch,t){const b={};for(const k in ch)b[k]=docs[k]?JSON.parse(JSON.stringify(docs[k])):null;$('mv').close();put(ch);toast(t,()=>put(b))}
-function moveTo(s){const{d,id}=MV,x=docs[id];if(x.date)return moveDone({[id]:{...x,s}},'صار '+clock(s));const o=dcopy(d);o.mv={...o.mv,[id]:s};if(s===x.s)delete o.mv[id];moveDone({['d_'+d]:o},'صار '+clock(s)+' لهذا اليوم')}
+function moveTo(s){const{d,id}=MV,x=docs[id],me=on(d).find(y=>y.id===id),hit=on(d).find(y=>y.id!==id&&s<y.s+y.m&&y.s<s+me.m),also=hit?' · يتداخل مع '+hit.n:'';if(x.date)return moveDone({[id]:{...x,s}},'صار '+clock(s)+also);const o=dcopy(d);o.mv={...o.mv,[id]:s};if(s===x.s)delete o.mv[id];moveDone({['d_'+d]:o},'صار '+clock(s)+(also||' لهذا اليوم'))}
 $('mvs').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled)moveTo(+b.dataset.s)};
+$('mvq').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.s)return moveTo(+b.dataset.s);const{d,id}=MV,o=dcopy(d);o.sh={...o.sh};if(b.dataset.m==='mini')o.sh[id]=10;else delete o.sh[id];moveDone({['d_'+d]:o},b.dataset.m==='mini'?'10 دقائق أحسن من صفر':'رجعت مدته')};
 $('mvo').onclick=()=>{const m=/^(\d\d):(\d\d)/.exec($('mvc').value);if(!m){$('mve').textContent='حدد الساعة أولاً.';return}moveTo(+m[1]*60+ +m[2])};
 $('mva').onclick=e=>{const b=e.target.closest('button');if(!b)return;const{d,id}=MV,x=docs[id],n=plus(d,1);
  if(b.dataset.m==='back')return moveTo(x.s);
@@ -461,7 +466,12 @@ $('gx').onclick=()=>$('gp').close();$('dyx').onclick=()=>$('dy').close();
 $('gl').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('gp').close();if(b.dataset.g==='more'){const o=open_(),c=o.filter(t=>t.n!==$('gl').querySelector('.big1').textContent),t=(c.length?c:o);one(t[Math.floor(Math.random()*t.length)])}else if(b.dataset.g==='go')place(b.dataset.i,today());else place(b.dataset.i,GP[0],GP[1])};
 function exam(){const id='i_ex'+V.d.replace(/-/g,'');put({[id]:{n:'امتحان',c:'uni',date:V.d,s:510,m:330,o:'',fx:true,pad:30}});toast('انضاف الامتحان. عدّل ساعته بالقلم.')}
 function mode(k){const m={...cset().mode};m[today()]=k;put({c_set:{...cset(),mode:m}});programs();toast('وضعك من اليوم: '+MD[k])}
-async function paste(){let t='';try{t=await navigator.clipboard.readText()}catch(e){}if(t&&t.includes('"i_')){const x=$('bk')||$('pt');if(x)x.value=t;restore(t)}else{const x=$('pt');if(x){x.hidden=false;if(x.value.includes('"i_'))restore(x.value);else{x.focus();toast('الصق النص بالمربع واضغط مرة ثانية')}}}}
+async function paste(){let t='';try{t=await navigator.clipboard.readText()}catch(e){}if(t&&t.includes('"i_')){const x=$('bk')||$('pt');if(x)x.value=t;restore(t)}else{const x=$('pt')||$('bk');if(x){x.hidden=false;if(x.value.includes('"i_'))restore(x.value);else{x.focus();toast('الصق النص بالمربع واضغط مرة ثانية')}}}}
+
+/* the one thing on now, or next, with start / postpone at hand */
+function nowCard(){const d=today(),n=now(),a=on(d).filter(x=>!isDone(d,x.id)),c=a.find(x=>x.s<=n&&n<x.s+x.m),x=c||a.find(x=>x.s>n);if(!x)return'';const k=cat(x.c),w=cset().name,l=x.s-n;
+ return`<div class="pan nowc" style="${css([k.c,k.d,k.l])}"><small>${w?esc(w)+'، ':''}${c?'هذا وقته الآن':l<60?'بعد '+dur(l):'التالي '+clock(x.s)}</small><b>${esc(recipe(d,x.id)||x.n)}</b><div class="bb2">${c||l<=60?`<button class="pri" data-a="tick" data-d="${d}" data-i="${esc(x.id)}">خلّصته</button>`:''}${x.fx?'':`<button class="go2" data-a="later" data-i="${esc(x.id)}">أجّله</button>`}</div></div>`}
+let rang='';setInterval(()=>{const d=today(),n=now(),x=on(d).find(x=>x.s===n&&!isDone(d,x.id));if(!x||document.hidden||rang===d+x.id)return;rang=d+x.id;const w=cset().name;if(!document.querySelector('dialog[open]')&&!$('rvt')&&V.v!=='prog'&&V.v!=='tasks')render();toast((w?'هيا '+w+'، ':'')+'وقت '+x.n);try{navigator.vibrate&&navigator.vibrate([80,60,80])}catch(e){}},20000);
 
 /* end-of-day review: a mark from 1 to 10 and the day's mistakes, kept in that day's document */
 let RV=null;
@@ -499,7 +509,7 @@ const TOUR=[
  [null,'.card.on','كل بطاقة يوم','اسحب يمين ويسار بين الأيام. اضغط البطاقة حتى تدخل لليوم وتتحكم بساعاته.'],
  [()=>openDay(today()),'#ring','يومك على 24 ساعة','هنا الحلقة ساعة كاملة. النقاط المضيئة هي وقت الواجب، والخط الأبيض هو الوقت الآن.'],
  [null,'.card.on','بطاقة الواجب','اضغط الدائرة لمن تخلص. القلم يعدّل الاسم والساعة والأيام.'],
- [null,'#mvb','ما گدرت بوقته؟','اضغط «انقل الوقت» واختار العصر أو الليل أو اليوم الجاي. جدولك الأسبوعي ما يتغير.'],
+ [null,'#mvb','ما گدرت بوقته؟','اضغط «أجّل أو انقل»: بعد ساعة، أو العصر، أو باچر. وبيوم مزدحم اختار «10 دقائق تكفي». جدولك الأسبوعي ما يتغير.'],
  [null,'.row.fr','وقت فراغك','كل فراغ محسوب بمدته. اضغط عليه وحط بيه مهمة، أو خليه راحة.'],
  [null,'#rvp','قيّم يومك','آخر اليوم أعطه رقماً من 1 إلى 10 واكتب أغلاطك. تلگاها مجموعة بصفحة «الأسبوع».'],
  [null,'#add','إضافة موعد','لأي شي جديد: مرة وحدة، أو يتكرر كل أسبوع.'],

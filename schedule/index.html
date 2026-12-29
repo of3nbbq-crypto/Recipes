@@ -135,6 +135,7 @@ dialog input,dialog textarea{width:100%;min-height:48px;padding:10px 14px;border
 #mvq{margin-bottom:10px}#mvq button{flex-direction:column;gap:0;justify-content:center;min-height:52px;font-weight:600}#mvq small{font-weight:400;font-size:13px;color:var(--mute)}
 .rv{padding:18px}.rv h2{margin:0;font-size:20px}.rvh{display:flex;align-items:center;gap:14px}.rvh>div{flex:1}.rvh small{color:var(--mute)}
 .mk{display:grid;place-items:center;width:62px;height:62px;border-radius:50%;font-size:25px;border:2px solid var(--k);box-shadow:0 0 18px -2px var(--k),inset 0 0 14px -4px var(--k);flex:none}
+.sup{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}.sup button{min-height:48px;border-radius:18px;border:1px solid var(--line);font-weight:600}.sup button[aria-pressed=true]{background:var(--k);border-color:var(--k);color:#08080b}
 .ten{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:14px}.ten button{min-height:48px;border-radius:18px;border:1px solid var(--line);font-weight:600;font-size:18px}.ten button[aria-pressed=true]{background:var(--k);border-color:var(--k);color:#08080b;box-shadow:0 0 20px -2px var(--k)}
 #rvt{width:100%;padding:12px 14px;border-radius:16px;border:1px solid var(--line);background:#08080b;font-size:16px;color:var(--ink);margin-bottom:12px;resize:vertical}.rv .wide{margin:0}.rvx{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}.rvl{padding:10px 0;border-top:1px solid rgba(255,255,255,.08)}.rvl b{font-size:14px;color:var(--mute)}
 .bars{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:18px 0 8px}.bars button{display:grid;justify-items:center;align-content:end;gap:6px;min-height:122px;font-size:13px;color:var(--mute)}.bars i{width:16px;border-radius:9px;background:var(--k);box-shadow:0 0 12px -2px var(--k)}.bars span{color:var(--ink);font-weight:600}.bars button:disabled{opacity:.45}
@@ -476,18 +477,20 @@ let rang='';setInterval(()=>{const d=today(),n=now(),x=on(d).find(x=>x.s===n&&!i
 /* end-of-day review: a mark from 1 to 10 and the day's mistakes, kept in that day's document */
 let RV=null;
 const rvOf=d=>dayDoc(d).rv,hue=n=>n<=3?'#ff5a5f':n<=6?'#ffb02e':'#2fd38f';
+const SUP={y:['كاملة','#2fd38f'],p:['بعضها','#ffb02e'],n:['لا','#ff5a5f']};
 function review(d){const v=rvOf(d),ti=d===today()?'قيّم يومك':'قيّم '+(d===plus(today(),-1)?'أمس':DN[dow(d)]);
- if(v&&(!RV||RV.d!==d))return`<div class="pan rv" id="rvp"><div class="rvh"><b class="mk" style="--k:${hue(v.n)}">${+v.n}</b><div><h2>${d===today()?'تقييم اليوم':'تقييم '+DN[dow(d)]}</h2><small>${+v.n} من 10</small></div><button class="go2" data-a="rved" data-d="${d}">تعديل</button></div>${v.x?`<p class="lb2">أغلاطي</p><p class="rvx">${esc(v.x)}</p>`:''}</div>`;
- if(!RV||RV.d!==d)RV={d,n:0,x:''};
- return`<div class="pan rv" id="rvp"><h2>${ti}</h2><p class="lb2">كم تعطيه من 10؟</p><div class="ten">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<button data-a="rvn" data-i="${n}" style="--k:${hue(n)}" aria-pressed="${RV.n===n}">${n}</button>`).join('')}</div><label class="lb2" for="rvt" style="display:block">شنو الأغلاط اللي سويتها؟</label><textarea id="rvt" rows="3" maxlength="1500" placeholder="اكتبها أو قولها بالمايك">${esc(RV.x)}</textarea><button class="pri wide" data-a="rvs">احفظ التقييم</button></div>`}
+ if(v&&(!RV||RV.d!==d))return`<div class="pan rv" id="rvp"><div class="rvh"><b class="mk" style="--k:${hue(v.n)}">${+v.n}</b><div><h2>${d===today()?'تقييم اليوم':'تقييم '+DN[dow(d)]}</h2><small>${+v.n} من 10${SUP[v.s]?` · المكملات: <span style="color:${SUP[v.s][1]}">${SUP[v.s][0]}</span>`:''}</small></div><button class="go2" data-a="rved" data-d="${d}">تعديل</button></div>${v.x?`<p class="lb2">أغلاطي</p><p class="rvx">${esc(v.x)}</p>`:''}</div>`;
+ if(!RV||RV.d!==d)RV={d,n:0,x:'',s:''};
+ return`<div class="pan rv" id="rvp"><h2>${ti}</h2><p class="lb2">كم تعطيه من 10؟</p><div class="ten">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<button data-a="rvn" data-i="${n}" style="--k:${hue(n)}" aria-pressed="${RV.n===n}">${n}</button>`).join('')}</div><label class="lb2" for="rvt" style="display:block">شنو الأغلاط اللي سويتها؟</label><textarea id="rvt" rows="3" maxlength="1500" placeholder="اكتبها أو قولها بالمايك">${esc(RV.x)}</textarea><p class="lb2">هل كمّلت مكملاتك الغذائية؟</p><div class="sup">${Object.keys(SUP).map(k=>`<button data-a="rvp" data-i="${k}" style="--k:${SUP[k][1]}" aria-pressed="${RV.s===k}">${SUP[k][0]}</button>`).join('')}</div><button class="pri wide" data-a="rvs">احفظ التقييم</button></div>`}
 function weekReview(){const w=wk(V.d),a=[...Array(7)].map((_,i)=>plus(w,i)).map(d=>({d,v:rvOf(d)})),g=a.filter(e=>e.v);if(!g.length)return'';
  const avg=g.reduce((t,e)=>t+ +e.v.n,0)/g.length,x=g.filter(e=>e.v.x);
- return`<div class="pan rv"><div class="rvh"><b class="mk" style="--k:${hue(avg)}">${+avg.toFixed(1)}</b><div><h2>معدل أسبوعك</h2><small>من ${g.length===1?'يوم واحد':g.length===2?'يومين':g.length<11?g.length+' أيام':g.length}</small></div></div><div class="bars">${a.map(e=>`<button data-a="rvo" data-d="${e.d}" ${e.d>today()?'disabled':''} aria-label="${DN[dow(e.d)]}: ${e.v?+e.v.n+' من 10':'بدون تقييم'}"><span>${e.v?+e.v.n:''}</span><i style="height:${e.v?e.v.n*8:3}px;--k:${e.v?hue(e.v.n):'#34313f'}"></i>${DS[dow(e.d)]}</button>`).join('')}</div>${x.length?`<p class="lb2">أغلاط هذا الأسبوع</p>${x.map(e=>`<div class="rvl"><b>${DN[dow(e.d)]}</b><p class="rvx">${esc(e.v.x)}</p></div>`).join('')}`:''}</div>`}
+ return`<div class="pan rv"><div class="rvh"><b class="mk" style="--k:${hue(avg)}">${+avg.toFixed(1)}</b><div><h2>معدل أسبوعك</h2><small>من ${g.length===1?'يوم واحد':g.length===2?'يومين':g.length<11?g.length+' أيام':g.length}</small></div></div><div class="bars">${a.map(e=>`<button data-a="rvo" data-d="${e.d}" ${e.d>today()?'disabled':''} aria-label="${DN[dow(e.d)]}: ${e.v?+e.v.n+' من 10':'بدون تقييم'}"><span>${e.v?+e.v.n:''}</span><i style="height:${e.v?e.v.n*8:3}px;--k:${e.v?hue(e.v.n):'#34313f'}"></i>${DS[dow(e.d)]}</button>`).join('')}</div>${(q=>q.length?`<p class="lb2">المكملات كاملة: <b style="color:var(--ink)">${q.filter(e=>e.v.s==='y').length} من ${q.length}</b></p>`:'')(g.filter(e=>SUP[e.v.s]))}${x.length?`<p class="lb2">أغلاط هذا الأسبوع</p>${x.map(e=>`<div class="rvl"><b>${DN[dow(e.d)]}</b><p class="rvx">${esc(e.v.x)}</p></div>`).join('')}`:''}</div>`}
 function rvAct(a,b){if($('rvt')&&RV)RV.x=$('rvt').value;
  if(a==='rvn'){RV.n=+b.i;document.querySelectorAll('.ten button').forEach(e=>e.setAttribute('aria-pressed',+e.dataset.i===RV.n))}
- if(a==='rved'){RV={d:b.d,...rvOf(b.d)};list(G[act])}
+ if(a==='rvp'){RV.s=RV.s===b.i?'':b.i;document.querySelectorAll('.sup button').forEach(e=>e.setAttribute('aria-pressed',e.dataset.i===RV.s))}
+ if(a==='rved'){RV={s:'',d:b.d,...rvOf(b.d)};list(G[act])}
  if(a==='rvo'){openDay(b.d);requestAnimationFrame(()=>{const e=$('rvp');e&&scrollTo({top:scrollY+e.getBoundingClientRect().top-80,behavior:'instant'})})}
- if(a==='rvs'){if(!RV.n){toast('اختر رقماً من 1 إلى 10');return}const o=dcopy(RV.d);o.rv={n:RV.n,x:RV.x.trim()};const k='d_'+RV.d,y=scrollY;RV=null;put({[k]:o});scrollTo({top:y,behavior:'instant'});toast('انحفظ تقييمك')}}
+ if(a==='rvs'){if(!RV.n){toast('اختر رقماً من 1 إلى 10');return}const o=dcopy(RV.d);o.rv={n:RV.n,x:RV.x.trim(),s:RV.s||''};const k='d_'+RV.d,y=scrollY;RV=null;put({[k]:o});scrollTo({top:y,behavior:'instant'});toast('انحفظ تقييمك')}}
 
 /* first run: days and lengths come from the 12-week program, hours from the person */
 const GYM=[['قاعة: الجزء العلوي',70],['كيس: تقنية',50],['قاعة: الرجلين + قفز',65],['كيس: جولات قوية',45],['قاعة: الجسم كله',60],['تحمّل هادئ / HIIT',50]];
@@ -511,7 +514,7 @@ const TOUR=[
  [null,'.card.on','بطاقة الواجب','اضغط الدائرة لمن تخلص. القلم يعدّل الاسم والساعة والأيام.'],
  [null,'#mvb','ما گدرت بوقته؟','اضغط «أجّل أو انقل»: بعد ساعة، أو العصر، أو باچر. وبيوم مزدحم اختار «10 دقائق تكفي». جدولك الأسبوعي ما يتغير.'],
  [null,'.row.fr','وقت فراغك','كل فراغ محسوب بمدته. اضغط عليه وحط بيه مهمة، أو خليه راحة.'],
- [null,'#rvp','قيّم يومك','آخر اليوم أعطه رقماً من 1 إلى 10 واكتب أغلاطك. تلگاها مجموعة بصفحة «الأسبوع».'],
+ [null,'#rvp','قيّم يومك','آخر اليوم أعطه رقماً من 1 إلى 10 واكتب أغلاطك، وسجّل مكملاتك. تلگاها مجموعة بصفحة «الأسبوع».'],
  [null,'#add','إضافة موعد','لأي شي جديد: مرة وحدة، أو يتكرر كل أسبوع.'],
  [()=>openTab('tasks'),'.tf','مهام الأسبوع','اكتب المهمة ومدتها، واختار اليوم. إذا تركتها «بأي وقت» تنتظرك بالقائمة لمن تفرغ.'],
  [null,'[data-a=any]','ما تعرف شتسوي؟','اضغط هنا ويختار لك وحدة. ما عجبتك؟ اضغط «غيرها».'],

@@ -177,8 +177,10 @@ dialog input,dialog textarea{width:100%;min-height:48px;padding:10px 14px;border
 <div id="gate" hidden><canvas id="gc" aria-hidden="true"></canvas><button id="gb" aria-label="اضغط مطولاً للدخول"><span>اضغط مطولاً</span></button></div>
 <dialog id="rc" aria-labelledby="rct"><div class="top"><h2 id="rct">اختر وصفة</h2><button id="rx">إغلاق</button></div><input id="rq" type="search" placeholder="ابحث: دجاج، لحم، بيض…" aria-label="بحث بالوصفات"><div id="rl"></div></dialog>
 
+<script src="sfx.js"></script>
 <script>
 {
+const snd=(n,a)=>{try{window.SFX&&SFX.play(n,a)}catch(e){}};
 const $=s=>document.getElementById(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const ic=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
 const TICK=ic('<path d="M5 13l4.5 4.5L19 7" stroke-width="3"/>'),PEN=ic('<path d="M4 20h4L19 9l-4-4L4 16z"/>');
@@ -222,7 +224,7 @@ const day0=d=>modeOn(d)==='work'?360:420;
 const on=d=>{const mo=modeOn(d);const s=dayDoc(d).skip||{},mv=dayDoc(d).mv||{},sh=dayDoc(d).sh||{},w=dow(d);return items().filter(x=>(x.date?x.date===d:(x.days||[]).includes(w)&&(!x.from||x.from<=d)&&(!x.to||d<x.to))&&!s[x.id]&&(x.date||!x.md||!x.md.length||!mo||x.md.includes(mo))).map(x=>Number.isFinite(mv[x.id])?{...x,s:mv[x.id],s0:x.s}:x).map(x=>sh[x.id]&&sh[x.id]<x.m?{...x,m:sh[x.id],m0:x.m}:x).sort((a,b)=>a.s-b.s||a.m-b.m)};
 const isDone=(d,id)=>!!(dayDoc(d).done||{})[id];
 const sum=a=>a.reduce((t,x)=>t+x.m,0);
-function tick(d,id){const x0=docs[id];const o=JSON.parse(JSON.stringify(dayDoc(d)));o.done=o.done||{};if(o.done[id])delete o.done[id];else{o.done[id]=1;try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}}if(x0&&x0.p)toBoard(d,x0.p,!!o.done[id]);const c={['d_'+d]:o};if(x0&&x0.tk&&docs[x0.tk])c[x0.tk]={...docs[x0.tk],done:o.done[id]?d:''};put(c)}
+function tick(d,id){const x0=docs[id];const o=JSON.parse(JSON.stringify(dayDoc(d)));o.done=o.done||{};if(o.done[id])delete o.done[id];else{o.done[id]=1;try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}}{const a=on(d);snd(!o.done[id]?'undone':a.length>1&&a.every(x=>o.done[x.id])?'allDone':'done')}if(x0&&x0.p)toBoard(d,x0.p,!!o.done[id]);const c={['d_'+d]:o};if(x0&&x0.tk&&docs[x0.tk])c[x0.tk]={...docs[x0.tk],done:o.done[id]?d:''};put(c)}
 
 /* view: week (days or cats) or one day */
 let V={v:'week',m:'days',d:today(),k:today()},G=[],act=0;
@@ -251,11 +253,11 @@ function tasksView(){
  (o.length?`<button class="pri wide" data-a="any">${left>=15?'عندي وقت، اختار لي وحدة':'اختار لي وحدة'}</button><div class="pan">${o.map(t=>`<div class="row"><button class="ck" data-a="tdone" data-i="${t.id}" aria-pressed="false" aria-label="منجزة: ${esc(t.n)}">${TICK}</button><button class="t" data-a="tday" data-i="${t.id}"><b>${esc(t.n)}</b><small>${(q=>q?`<span class="mvd">${q.date<today()?'كانت '+DN[dow(q.date)]:dn2(q.date)+' '+clock(q.s)}</span> · `:'')(plan(t.id))}${dur(t.m)}${t.u?' · '+due(t.u):''}${t.at&&iso(new Date(t.at))<w?' · من أسبوع سابق':''}${plan(t.id)?'':' · اختر يوم'}</small></button><button class="go2" data-a="tgo" data-i="${t.id}">ابدأ</button><button class="xx" data-a="tdel" data-i="${t.id}" aria-label="حذف ${esc(t.n)}">×</button></div>`).join('')}</div>`:'')+
  (dn.length?`<div class="pan"><h3>أنجزتها هذا الأسبوع</h3>${dn.map(t=>`<div class="row dn"><button class="ck" data-a="tdone" data-i="${t.id}" aria-pressed="true" aria-label="رجّعها: ${esc(t.n)}">${TICK}</button><div class="t"><b>${esc(t.n)}</b></div></div>`).join('')}</div>`:'');
  $('tn').oninput=e=>TN=e.target.value;$('tn').onkeydown=e=>{if(e.key==='Enter')tadd()};$('tu').onchange=e=>TU=e.target.value;light()}
-function tadd(){const n=TN.trim();if(!n){$('tn').focus();return}const id='t_'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),t={n,m:TM,u:TU,done:'',at:Date.now(),c:'me'},d=TD;TN='';TU='';TD='';
+function tadd(){const n=TN.trim();if(!n){snd('error');$('tn').focus();return}snd('add');const id='t_'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),t={n,m:TM,u:TU,done:'',at:Date.now(),c:'me'},d=TD;TN='';TU='';TD='';
  if(d){const{s,ch}=planDoc(id,t,d);put({[id]:t,...ch});toast(said(d,s))}else put({[id]:t});$('tn').focus()}
-function tdone(id){const t=docs[id],v=t.done?'':today(),ch={[id]:{...t,done:v}};items().filter(x=>x.tk===id&&x.date).forEach(x=>{const o=dcopy(x.date);o.done=o.done||{};if(v)o.done[x.id]=1;else delete o.done[x.id];ch['d_'+x.date]=o});put(ch)}
+function tdone(id){const t=docs[id],v=t.done?'':today();snd(!v?'undone':open_().length===1?'allDone':'done');const ch={[id]:{...t,done:v}};items().filter(x=>x.tk===id&&x.date).forEach(x=>{const o=dcopy(x.date);o.done=o.done||{};if(v)o.done[x.id]=1;else delete o.done[x.id];ch['d_'+x.date]=o});put(ch)}
 /* put a task on a day: now, or at the start of a free gap */
-function place(id,d,at){const t=docs[id],old=items().find(x=>x.tk===id&&x.date&&!isDone(x.date,x.id)),n=now(),nid=old?old.id:'i_'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+function place(id,d,at){snd(at===undefined?'start':'add');const t=docs[id],old=items().find(x=>x.tk===id&&x.date&&!isDone(x.date,x.id)),n=now(),nid=old?old.id:'i_'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
  const s0=at??Math.min(1435,Math.floor(n/5)*5);put({[nid]:{n:t.n,c:t.c||'me',date:d,s:s0,m:t.m,o:'',tk:id}});openDay(d,nid);toast((at===undefined?'بدأت: ':'انحطت: ')+t.n+' · '+clock(s0))}
 /* free time: what is left of the day around the plan, travel included */
 function gaps(d){const a=on(d).map(x=>[x.s-(x.pad||0),x.s+x.m+(x.pad||0)]).sort((p,q)=>p[0]-q[0]),o=[];let t=day0(d);for(const[s,e]of a){if(s-t>=20)o.push([t,Math.min(s,1440)]);t=Math.max(t,e)}if(1440-t>=20)o.push([t,1440]);return o}
@@ -264,13 +266,13 @@ let GP=null;function pickTask(d,s,e){const o=open_();if(!o.length){go({v:'tasks'
 function programs(){
  $('ttl').textContent='برامجي';G=[];const mo=modeOn(today());
  $('list').innerHTML=['gym','grow','food'].map(k=>{const c=CATS[k],L=c.links,st=css([c.c,c.d,c.l]);return L?`<button class="prg" style="${st}" data-a="prog" data-c="${k}"><span>${c.i}<b>${L[0][0]}</b>${c.n}</span></button>`:`<div class="prg off"><span>${c.i}<b>${c.n}</b>ملف هذا البرنامج غير مربوط بعد</span></div>`}).join('')+
- `<button class="pri wide" data-a="tour">شرح التطبيق</button><div class="pan" id="mpan"><h3>وضعي الآن</h3><div class="ch" style="margin:8px 0 14px">${Object.keys(MD).map(k=>`<button data-a="mode" data-i="${k}" aria-pressed="${mo===k}">${MD[k]}</button>`).join('')}</div><p style="margin:0 0 14px;color:var(--mute)">يبدّل جدولك من اليوم: لمن تخلص امتحاناتك اضغط «شغل».</p></div><div class="pan"><h3>مدخل المخبأ</h3><div class="row"><div class="t"><b>اضغط مطولاً للدخول</b><small>شاشة سوداء وحلقة تنفتح بإصبعك. للأجواء، وليست قفل حماية.</small></div><button class="go2" data-a="gate">${cset().gate?'أطفئه':'شغّله'}</button></div></div>`+goalPan()+'<div class="pan" id="bpan"><h3>نسخة احتياطية</h3><p style="margin:0 0 10px">جدولك محفوظ على هذا الهاتف فقط. انسخ بياناتك من وقت لوقت واحتفظ بها بالملاحظات.</p><textarea id="bk" aria-label="نص النسخة الاحتياطية" placeholder="الصق نسختك هنا"></textarea><div class="bb"><button data-a="copy">انسخ بياناتي</button><button data-a="back">رجّع من النص</button><button data-a="paste">الصق من Claude</button></div></div>'}
-const goalPan=()=>{const a=goals();return'<div class="pan"><h3>أهداف لوحة تطوري</h3>'+(a.length?a.map(m=>{const u=items().find(x=>x.p===m.id);return`<div class="row"><button class="t" data-a="goal" data-i="${esc(m.id)}"><b>${esc(m.n)}</b><small>${u?'مربوط بـ «'+esc(u.n)+'»':'اضغط حتى تضيفه للجدول'}</small></button><span class="dur">${esc(m.t)} بالأسبوع</span></div>`}).join(''):'<p style="margin:0 0 14px">ما وصلت أهدافك بعد. افتح لوحة تطوري من البطاقة أعلاه، واستورد نسختك الاحتياطية مرة واحدة. بعدها تظهر هنا.</p>')+'</div>'};
+ `<button class="pri wide" data-a="tour">شرح التطبيق</button><div class="pan" id="mpan"><h3>وضعي الآن</h3><div class="ch" style="margin:8px 0 14px">${Object.keys(MD).map(k=>`<button data-a="mode" data-i="${k}" aria-pressed="${mo===k}">${MD[k]}</button>`).join('')}</div><p style="margin:0 0 14px;color:var(--mute)">يبدّل جدولك من اليوم: لمن تخلص امتحاناتك اضغط «شغل».</p></div>`+sndPan()+`<div class="pan"><h3>مدخل المخبأ</h3><div class="row"><div class="t"><b>اضغط مطولاً للدخول</b><small>شاشة سوداء وحلقة تنفتح بإصبعك. للأجواء، وليست قفل حماية.</small></div><button class="go2" data-a="gate">${cset().gate?'أطفئه':'شغّله'}</button></div></div>`+goalPan()+'<div class="pan" id="bpan"><h3>نسخة احتياطية</h3><p style="margin:0 0 10px">جدولك محفوظ على هذا الهاتف فقط. انسخ بياناتك من وقت لوقت واحتفظ بها بالملاحظات.</p><textarea id="bk" aria-label="نص النسخة الاحتياطية" placeholder="الصق نسختك هنا"></textarea><div class="bb"><button data-a="copy">انسخ بياناتي</button><button data-a="back">رجّع من النص</button><button data-a="paste">الصق من Claude</button></div></div>'}
+const goalPan=()=>{const a=goals();if(!a.length)return'';return'<div class="pan"><h3>أهداف لوحة تطوري</h3>'+(a.length?a.map(m=>{const u=items().find(x=>x.p===m.id);return`<div class="row"><button class="t" data-a="goal" data-i="${esc(m.id)}"><b>${esc(m.n)}</b><small>${u?'مربوط بـ «'+esc(u.n)+'»':'اضغط حتى تضيفه للجدول'}</small></button><span class="dur">${esc(m.t)} بالأسبوع</span></div>`}).join(''):'<p style="margin:0 0 14px">ما وصلت أهدافك بعد. افتح لوحة تطوري من البطاقة أعلاه، واستورد نسختك الاحتياطية مرة واحدة. بعدها تظهر هنا.</p>')+'</div>'};
 async function copyAll(){const t=JSON.stringify(docs);$('bk').value=t;try{await navigator.clipboard.writeText(t);toast('انسخت')}catch(e){$('bk').select();toast('انسخ النص من المربع')}}
 function restore(txt){let o;try{o=JSON.parse(typeof txt==='string'?txt:$('bk').value)}catch(e){}
  let gone=[];if(o&&(o.set||o.add)){gone=(Array.isArray(o.del)?o.del:[]).filter(k=>/^i_\w+$/.test(k)&&docs[k]);const a=o.add||{},m={};for(const k in a)if(!docs[k])m[k]=a[k];o={...m,...o.set};if(o.c_set)o.c_set={...a.c_set,...docs.c_set,...o.c_set}}
  const num=n=>Number.isFinite(n),ok=o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).length&&Object.entries(o).every(([k,v])=>v&&(/^i_\w+$/.test(k)?typeof v.n==='string'&&num(v.s)&&num(v.m)&&(typeof v.date==='string'||Array.isArray(v.days)):/^d_\d{4}-\d\d-\d\d$/.test(k)||k==='c_set'&&typeof v==='object'||/^t_\w+$/.test(k)&&typeof v.n==='string'&&num(v.m)));
- if(!ok){toast('النص غير صحيح. الصق النسخة كاملة.');return}for(const k of gone)o[k]=null;const b={};for(const k in o)b[k]=docs[k]||null;const fst=!items().length;put(o);sync();if(fst||V.v!=='prog'){V={v:'week',m:'days',d:today(),k:today()};render();scrollTo(0,0)}else{programs()}toast(fst?'نظامك جاهز':'رجعت بياناتك',()=>put(b));if(fst)setTimeout(firstTour,900)}
+ if(!ok){toast('النص غير صحيح. الصق النسخة كاملة.');return}for(const k of gone)o[k]=null;snd('allDone');const b={};for(const k in o)b[k]=docs[k]||null;const fst=!items().length;put(o);sync();if(fst||V.v!=='prog'){V={v:'week',m:'days',d:today(),k:today()};render();scrollTo(0,0)}else{programs()}toast(fst?'نظامك جاهز':'رجعت بياناتك',()=>put(b));if(fst)setTimeout(firstTour,900)}
 function groups(){
  if(V.v==='day')return on(V.d).map(x=>{const c=cat(x.c);return{k:x.id,n:x.n,ic:c.i,col:[c.c,c.d,c.l],m:x.m,s:x.s,x,d:V.d,sub:clock(x.s)+' – '+clock(x.s+x.m),nn:recipe(V.d,x.id)}});
  const W=[...Array(7)].map((_,i)=>plus(wk(V.d),i));
@@ -324,8 +326,8 @@ const car=$('car');let mute=0,anim=0;
 const still=matchMedia('(prefers-reduced-motion:reduce)');
 const off=i=>{const c=car.children[i];if(!c)return 0;const a=c.getBoundingClientRect(),b=car.getBoundingClientRect();return a.left+a.width/2-b.left-b.width/2};
 function center(i,smooth){car.scrollTo({left:car.scrollLeft+off(i),behavior:smooth&&!matchMedia('(prefers-reduced-motion:reduce)').matches?'smooth':'instant'})}
-const jump=i=>{if(!G[i])return;select(i);mute=Date.now()+650;if(car.style.scrollSnapType!=='none')center(i,true)};
-let q=0,late=0;const seen=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;if(Date.now()<mute){clearTimeout(late);late=setTimeout(seen,mute-Date.now()+20);return}let b=0,m=1e9;G.forEach((_,i)=>{const o=Math.abs(off(i));if(o<m){m=o;b=i}});if(b!==act&&G.length)select(b)})};car.addEventListener('scroll',seen,{passive:true});
+const jump=i=>{if(!G[i])return;if(i!==act)snd('tick',i);select(i);mute=Date.now()+650;if(car.style.scrollSnapType!=='none')center(i,true)};
+let q=0,late=0;const seen=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;if(Date.now()<mute){clearTimeout(late);late=setTimeout(seen,mute-Date.now()+20);return}let b=0,m=1e9;G.forEach((_,i)=>{const o=Math.abs(off(i));if(o<m){m=o;b=i}});if(b!==act&&G.length){snd('tick',b);select(b)}})};car.addEventListener('scroll',seen,{passive:true});
 car.addEventListener('keydown',e=>{const s={ArrowLeft:1,ArrowRight:-1}[e.key];if(s&&G[act+s]){e.preventDefault();jump(act+s)}else if(e.key==='Enter'&&e.target===car)openCard(act)});
 /* the card widens and the ring dims while the list is scrolled, as in the reference */
 addEventListener('scroll',()=>{const b=document.body.classList.contains('big'),y=scrollY,n=b?y>40:y>110;if(n===b)return;const t=Date.now(),me=++anim,w0=car.children[0]?car.children[0].offsetWidth:224;mute=t+700;document.body.classList.toggle('big',n);if(!G.length||V.v==='prog')return;const w1=n?Math.min(innerWidth-32,528):224,ms=still.matches?0:300;car.style.scrollSnapType='none';(function f(){if(me!==anim)return;const p=ms?Math.min(1,(Date.now()-t)/ms):1,e=1-(1-p)**3;if(p<1)car.style.setProperty('--w',w0+(w1-w0)*e+'px');else{car.style.removeProperty('--w')}center(act,false);if(p<1)requestAnimationFrame(f);else{car.style.scrollSnapType='';center(act,false)}})()},{passive:true});
@@ -364,11 +366,11 @@ function openCard(i){const g=G[i];if(!g)return;if(g.day)openDay(g.d);else if(g.x
 $('prev').onclick=()=>V.v==='day'?go({v:'week',m:'days',k:V.d}):shift(-7);
 $('next').onclick=()=>V.v==='day'?openDay(plus(V.d,1)):shift(7);
 function shift(n){const d=plus(V.d,n);go({d,k:V.m==='days'?plus(G[act]?G[act].k:V.d,n):V.k})}
-function openTab(k){if(k==='day')openDay(today());else if(k==='prog'||k==='tasks')go({v:k});else go({v:'week',m:k,d:V.v==='prog'||V.v==='tasks'?today():V.d,k:k==='days'?(V.v==='day'?V.d:wk(today())===wk(V.d)?today():V.d):null})}
+function openTab(k){snd('tab',TABS.findIndex(t=>t[0]===k));if(k==='day')openDay(today());else if(k==='prog'||k==='tasks')go({v:k});else go({v:'week',m:k,d:V.v==='prog'||V.v==='tasks'?today():V.d,k:k==='days'?(V.v==='day'?V.d:wk(today())===wk(V.d)?today():V.d):null})}
 $('prog').onclick=()=>program($('prog').dataset.c);
 $('add').onclick=()=>edit();
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]'),c=e.target.closest('.card');
- if(b){const s=b.dataset;if(s.a==='tab')openTab(s.k);if(s.a.startsWith('rv')){rvAct(s.a,s);return}if(s.a==='later'){mover(today(),s.i);return}if(s.a==='tadd')tadd();if(s.a==='tm'){TM=+s.i;tasksView()}if(s.a==='td'){TD=s.i;const y=$('td').scrollLeft;tasksView();$('td').scrollLeft=y}if(s.a==='tday')dayFor(s.i);if(s.a==='dset')setDay(s.i);if(s.a==='tour')tour();if(s.a==='tdone')tdone(s.i);if(s.a==='tgo')place(s.i,today());if(s.a==='tdel'){const o=docs[s.i],q=plan(s.i),c={[s.i]:null},b={[s.i]:o};if(q){c[q.id]=null;b[q.id]=docs[q.id]}undo1(c,'انحذفت',b)}if(s.a==='any'){const o=open_();const t=o[Math.floor(Math.random()*o.length)];GP=[today()];one(t)}if(s.a==='gap')pickTask(V.d,+s.s,+s.e);if(s.a==='exam')exam();if(s.a==='mode')mode(s.i);if(s.a==='gate'){put({c_set:{...cset(),gate:!cset().gate}});programs()}if(s.a==='paste')paste();if(s.a==='boot')boot();if(s.a==='goal')goal(s.i);if(s.a==='copy')copyAll();if(s.a==='back')restore();if(s.a==='tick')tick(s.d,s.i);if(s.a==='edit')edit(s.i);if(s.a==='new')edit();if(s.a==='prog')program(s.c);
+ if(b){const s=b.dataset;if(s.a==='tab')openTab(s.k);if(s.a.startsWith('rv')){rvAct(s.a,s);return}if(s.a==='later'){mover(today(),s.i);return}if(s.a==='tadd')tadd();if(s.a==='tm'){TM=+s.i;tasksView()}if(s.a==='td'){TD=s.i;const y=$('td').scrollLeft;tasksView();$('td').scrollLeft=y}if(s.a==='tday')dayFor(s.i);if(s.a==='dset')setDay(s.i);if(s.a==='tour')tour();if(s.a==='tdone')tdone(s.i);if(s.a==='tgo')place(s.i,today());if(s.a==='tdel'){const o=docs[s.i],q=plan(s.i),c={[s.i]:null},b={[s.i]:o};if(q){c[q.id]=null;b[q.id]=docs[q.id]}undo1(c,'انحذفت',b)}if(s.a==='any'){const o=open_();const t=o[Math.floor(Math.random()*o.length)];GP=[today()];one(t)}if(s.a==='gap')pickTask(V.d,+s.s,+s.e);if(s.a==='exam')exam();if(s.a==='mode')mode(s.i);if(s.a==='snd'){SFX.level=+s.i;programs();snd('done')}if(s.a==='gate'){put({c_set:{...cset(),gate:!cset().gate}});programs()}if(s.a==='paste')paste();if(s.a==='boot')boot();if(s.a==='goal')goal(s.i);if(s.a==='copy')copyAll();if(s.a==='back')restore();if(s.a==='tick')tick(s.d,s.i);if(s.a==='edit')edit(s.i);if(s.a==='new')edit();if(s.a==='prog')program(s.c);
   if(s.a==='open'){if(V.v==='week')openDay(s.d,s.i);else{const i=G.findIndex(g=>g.k===s.i);const y=G[i]&&G[i].x;if(y&&V.d===today()&&!y.fx&&y.s+y.m<=now()&&!isDone(V.d,y.id)){jump(i);mover(V.d,y.id)}else if(i===act)edit(s.i);else jump(i)}}}
  else if(c){const i=+c.dataset.n;i===act?openCard(i):jump(i)}});
 
@@ -391,7 +393,7 @@ $('fn').oninput=e=>F.n=e.target.value;$('fo').oninput=e=>F.o=e.target.value;$('f
 const pick=(id,f)=>$(id).onclick=e=>{const b=e.target.closest('button');if(b){f(b.dataset);form()}};
 pick('fc',s=>{if(!F.id&&(s.k==='uni'||F.c==='uni'))F.fx=s.k==='uni';F.c=s.k});pick('fg',s=>{const m=F.md||[];F.md=m.includes(s.k)?m.filter(x=>x!==s.k):[...m,s.k]});pick('fx',s=>F.fx=s.x==='1');pick('fr',s=>F.r=s.r==='1');pick('fd',s=>{const k=+s.k;F.days=F.days.includes(k)?F.days.filter(x=>x!==k):[...F.days,k].sort()});pick('fq',s=>{F.m=+s.k;$('fm').value=F.m});
 $('fsave').onclick=()=>{const n=F.n.trim(),m=Math.round(+F.m),t=/^(\d\d):(\d\d)/.exec(F.s||'');
- const er=!n?'اكتب اسم الواجب.':!t?'حدد ساعة البداية.':!(m>=5&&m<=1440)?'المدة بين 5 و1440 دقيقة.':F.r&&!F.days.length?'اختر يومًا واحدًا على الأقل.':'';if(er){$('err').textContent=er;return}
+ const er=!n?'اكتب اسم الواجب.':!t?'حدد ساعة البداية.':!(m>=5&&m<=1440)?'المدة بين 5 و1440 دقيقة.':F.r&&!F.days.length?'اختر يومًا واحدًا على الأقل.':'';if(er){snd('error');$('err').textContent=er;return}snd(F.id?'save':'add');
  const o={n,c:F.c,s:+t[1]*60+ +t[2],m,o:F.o.trim(),p:F.p||'',fx:!!F.fx,md:F.md||[],pad:F.pad||0,tk:F.tk||''},old=F.id&&docs[F.id],nid='i_'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),ch={};let id=F.id||nid;
  if(F.r)ch[id]={...o,days:F.days,from:old&&!old.date?old.from||'':old&&old.date?old.date:wk(F.d)<=today()&&!old?wk(F.d):F.d,to:old&&old.to||''};
  else if(old&&!old.date){const dd=JSON.parse(JSON.stringify(dayDoc(F.d)));dd.skip={...dd.skip,[F.id]:1};if(dd.done&&dd.done[F.id]){delete dd.done[F.id];dd.done[nid]=1}id=nid;ch['d_'+F.d]=dd;ch[nid]={...o,date:F.d}}
@@ -399,12 +401,12 @@ $('fsave').onclick=()=>{const n=F.n.trim(),m=Math.round(+F.m),t=/^(\d\d):(\d\d)/
  const dm=dayDoc(F.d).mv;if(dm&&F.id&&dm[F.id]!==undefined){const q=ch['d_'+F.d]||dcopy(F.d);q.mv={...q.mv};delete q.mv[F.id];ch['d_'+F.d]=q}
  $('ed').close();if(V.v==='day')V.k=id;put(ch);if(o.p){sync();render()}if(V.v==='prog')programs();toast('انحفظ')};
 function goal(id){const m=goals().find(g=>g.id===id);if(m)edit(null,{d:today(),n:m.n,c:'grow',r:true,days:[],s:'',m:'',o:'',p:id})}
-function undoable(ch,t){const b={};for(const k in ch)b[k]=docs[k]?JSON.parse(JSON.stringify(docs[k])):null;$('ed').close();put(ch);toast(t,()=>put(b))}
+function undoable(ch,t){snd('remove');const b={};for(const k in ch)b[k]=docs[k]?JSON.parse(JSON.stringify(docs[k])):null;$('ed').close();put(ch);toast(t,()=>put(b))}
 $('d1').onclick=()=>{const x=docs[F.id];if(x.date)undoable({[F.id]:null},'انحذف');else{const dd=JSON.parse(JSON.stringify(dayDoc(F.d)));dd.skip={...dd.skip,[F.id]:1};undoable({['d_'+F.d]:dd},'انحذف من هذا اليوم')}};
 /* keeps earlier weeks as a record: the task just stops from this day on */
 $('d2').onclick=()=>{const x=docs[F.id],past=x.from&&x.from<F.d;undoable({[F.id]:past?{...x,to:F.d}:null},past?'توقّف من هذا اليوم فصاعدًا':'انحذف')};
 $('edx').onclick=()=>$('ed').close();$('ed').addEventListener('close',()=>F=null);
-let tt=0;function toast(t,undo){const e=$('toast');e.textContent=t;if(undo){const b=document.createElement('button');b.textContent='تراجع';b.onclick=()=>{e.hidden=true;undo()};e.append(b)}e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,undo?7000:2200)}
+let tt=0;function toast(t,undo){const e=$('toast');e.textContent=t;if(undo){const b=document.createElement('button');b.textContent='تراجع';b.onclick=()=>{snd('undo');e.hidden=true;undo()};e.append(b)}e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,undo?7000:2200)}
 
 /* linked programs, live inside the app */
 function program(k){const[n,u]=cat(k).links[0],f=document.createElement('iframe');$('pgt').textContent=n;f.src=u;f.title=n;$('pgbox').replaceChildren(f);$('pg').showModal()}
@@ -442,7 +444,7 @@ function mover(d,id){const x=on(d).find(x=>x.id===id);if(!x)return;MV={d,id};$('
  $('mva').innerHTML=(x.s0!==undefined?`<button data-m="back">رجّعه لوقته: ${clock(x.s0)}</button>`:'')+`<button data-m="next">انقله إلى ${DN[dow(plus(d,1))]}</button><button data-m="skip">ألغِه هذا اليوم</button>`;
  $('mv').showModal()}
 const dcopy=d=>JSON.parse(JSON.stringify(dayDoc(d)));
-function moveDone(ch,t){const b={};for(const k in ch)b[k]=docs[k]?JSON.parse(JSON.stringify(docs[k])):null;$('mv').close();put(ch);toast(t,()=>put(b))}
+function moveDone(ch,t){snd(/انلغى/.test(t)?'remove':'move');const b={};for(const k in ch)b[k]=docs[k]?JSON.parse(JSON.stringify(docs[k])):null;$('mv').close();put(ch);toast(t,()=>put(b))}
 function moveTo(s){const{d,id}=MV,x=docs[id],me=on(d).find(y=>y.id===id),hit=on(d).find(y=>y.id!==id&&s<y.s+y.m&&y.s<s+me.m),also=hit?' · يتداخل مع '+hit.n:'';if(x.date)return moveDone({[id]:{...x,s}},'صار '+clock(s)+also);const o=dcopy(d);o.mv={...o.mv,[id]:s};if(s===x.s)delete o.mv[id];moveDone({['d_'+d]:o},'صار '+clock(s)+(also||' لهذا اليوم'))}
 $('mvs').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled)moveTo(+b.dataset.s)};
 $('mvq').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.s)return moveTo(+b.dataset.s);const{d,id}=MV,o=dcopy(d);o.sh={...o.sh};if(b.dataset.m==='mini')o.sh[id]=10;else delete o.sh[id];moveDone({['d_'+d]:o},b.dataset.m==='mini'?'10 دقائق أحسن من صفر':'رجعت مدته')};
@@ -458,21 +460,21 @@ $('mva').onclick=e=>{const b=e.target.closest('button');if(!b)return;const{d,id}
 $('mvx').onclick=()=>$('mv').close();
 $('mvb').onclick=()=>{const g=G[act];if(g&&g.x)mover(g.d,g.x.id)};
 $('rq').oninput=rlist;$('rx').onclick=()=>$('rc').close();
-$('rl').onclick=e=>{const b=e.target.closest('.rr');if(!b)return;const[d,id]=RP,o=JSON.parse(JSON.stringify(dayDoc(d)));o.rec={...o.rec,[id]:b.dataset.n};$('rc').close();put({['d_'+d]:o});toast('وصفة اليوم: '+b.dataset.n)};
+$('rl').onclick=e=>{const b=e.target.closest('.rr');if(!b)return;snd('save');const[d,id]=RP,o=JSON.parse(JSON.stringify(dayDoc(d)));o.rec={...o.rec,[id]:b.dataset.n};$('rc').close();put({['d_'+d]:o});toast('وصفة اليوم: '+b.dataset.n)};
 $('rec').onclick=recipes;
 
-function undo1(ch,t,b){put(ch);toast(t,()=>put(b))}
+function undo1(ch,t,b){snd(t==='انحذفت'?'remove':'move');put(ch);toast(t,()=>put(b))}
 function one(t){$('gt').textContent='شنو رأيك بهاي؟';$('gl').innerHTML=`<p class="big1">${esc(t.n)}</p><p>${dur(t.m)}${t.u?' · '+due(t.u):''}</p><div class="act"><button class="pri" data-g="go" data-i="${t.id}">يلا، ابدأ</button><button class="del2" data-g="more">غيرها</button></div>`;$('gp').showModal()}
 $('gx').onclick=()=>$('gp').close();$('dyx').onclick=()=>$('dy').close();
 $('gl').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('gp').close();if(b.dataset.g==='more'){const o=open_(),c=o.filter(t=>t.n!==$('gl').querySelector('.big1').textContent),t=(c.length?c:o);one(t[Math.floor(Math.random()*t.length)])}else if(b.dataset.g==='go')place(b.dataset.i,today());else place(b.dataset.i,GP[0],GP[1])};
-function exam(){const id='i_ex'+V.d.replace(/-/g,'');put({[id]:{n:'امتحان',c:'uni',date:V.d,s:510,m:330,o:'',fx:true,pad:30}});toast('انضاف الامتحان. عدّل ساعته بالقلم.')}
-function mode(k){const m={...cset().mode};m[today()]=k;put({c_set:{...cset(),mode:m}});programs();toast('وضعك من اليوم: '+MD[k])}
+function exam(){snd('add');const id='i_ex'+V.d.replace(/-/g,'');put({[id]:{n:'امتحان',c:'uni',date:V.d,s:510,m:330,o:'',fx:true,pad:30}});toast('انضاف الامتحان. عدّل ساعته بالقلم.')}
+function mode(k){snd('mode');const m={...cset().mode};m[today()]=k;put({c_set:{...cset(),mode:m}});programs();toast('وضعك من اليوم: '+MD[k])}
 async function paste(){let t='';try{t=await navigator.clipboard.readText()}catch(e){}if(t&&t.includes('"i_')){const x=$('bk')||$('pt');if(x)x.value=t;restore(t)}else{const x=$('pt')||$('bk');if(x){x.hidden=false;if(x.value.includes('"i_'))restore(x.value);else{x.focus();toast('الصق النص بالمربع واضغط مرة ثانية')}}}}
 
 /* the one thing on now, or next, with start / postpone at hand */
 function nowCard(){const d=today(),n=now(),a=on(d).filter(x=>!isDone(d,x.id)),c=a.find(x=>x.s<=n&&n<x.s+x.m),x=c||a.find(x=>x.s>n);if(!x)return'';const k=cat(x.c),w=cset().name,l=x.s-n;
  return`<div class="pan nowc" style="${css([k.c,k.d,k.l])}"><small>${w?esc(w)+'، ':''}${c?'هذا وقته الآن':l<60?'بعد '+dur(l):'التالي '+clock(x.s)}</small><b>${esc(recipe(d,x.id)||x.n)}</b><div class="bb2">${c||l<=60?`<button class="pri" data-a="tick" data-d="${d}" data-i="${esc(x.id)}">خلّصته</button>`:''}${x.fx?'':`<button class="go2" data-a="later" data-i="${esc(x.id)}">أجّله</button>`}</div></div>`}
-let rang='';setInterval(()=>{const d=today(),n=now(),x=on(d).find(x=>x.s===n&&!isDone(d,x.id));if(!x||document.hidden||rang===d+x.id)return;rang=d+x.id;const w=cset().name;if(!document.querySelector('dialog[open]')&&!$('rvt')&&V.v!=='prog'&&V.v!=='tasks')render();toast((w?'هيا '+w+'، ':'')+'وقت '+x.n);try{navigator.vibrate&&navigator.vibrate([80,60,80])}catch(e){}},20000);
+let rang='';setInterval(()=>{const d=today(),n=now(),x=on(d).find(x=>x.s===n&&!isDone(d,x.id));if(!x||document.hidden||rang===d+x.id)return;rang=d+x.id;snd('now');const w=cset().name;if(!document.querySelector('dialog[open]')&&!$('rvt')&&V.v!=='prog'&&V.v!=='tasks')render();toast((w?'هيا '+w+'، ':'')+'وقت '+x.n);try{navigator.vibrate&&navigator.vibrate([80,60,80])}catch(e){}},20000);
 
 /* end-of-day review: a mark from 1 to 10 and the day's mistakes, kept in that day's document */
 let RV=null;
@@ -486,11 +488,11 @@ function weekReview(){const w=wk(V.d),a=[...Array(7)].map((_,i)=>plus(w,i)).map(
  const avg=g.reduce((t,e)=>t+ +e.v.n,0)/g.length,x=g.filter(e=>e.v.x);
  return`<div class="pan rv"><div class="rvh"><b class="mk" style="--k:${hue(avg)}">${+avg.toFixed(1)}</b><div><h2>معدل أسبوعك</h2><small>من ${g.length===1?'يوم واحد':g.length===2?'يومين':g.length<11?g.length+' أيام':g.length}</small></div></div><div class="bars">${a.map(e=>`<button data-a="rvo" data-d="${e.d}" ${e.d>today()?'disabled':''} aria-label="${DN[dow(e.d)]}: ${e.v?+e.v.n+' من 10':'بدون تقييم'}"><span>${e.v?+e.v.n:''}</span><i style="height:${e.v?e.v.n*8:3}px;--k:${e.v?hue(e.v.n):'#34313f'}"></i>${DS[dow(e.d)]}</button>`).join('')}</div>${(q=>q.length?`<p class="lb2">المكملات كاملة: <b style="color:var(--ink)">${q.filter(e=>e.v.s==='y').length} من ${q.length}</b></p>`:'')(g.filter(e=>SUP[e.v.s]))}${x.length?`<p class="lb2">أغلاط هذا الأسبوع</p>${x.map(e=>`<div class="rvl"><b>${DN[dow(e.d)]}</b><p class="rvx">${esc(e.v.x)}</p></div>`).join('')}`:''}</div>`}
 function rvAct(a,b){if($('rvt')&&RV)RV.x=$('rvt').value;
- if(a==='rvn'){RV.n=+b.i;document.querySelectorAll('.ten button').forEach(e=>e.setAttribute('aria-pressed',+e.dataset.i===RV.n))}
- if(a==='rvp'){RV.s=RV.s===b.i?'':b.i;document.querySelectorAll('.sup button').forEach(e=>e.setAttribute('aria-pressed',e.dataset.i===RV.s))}
+ if(a==='rvn'){snd('rate',+b.i);RV.n=+b.i;document.querySelectorAll('.ten button').forEach(e=>e.setAttribute('aria-pressed',+e.dataset.i===RV.n))}
+ if(a==='rvp'){snd('chip');RV.s=RV.s===b.i?'':b.i;document.querySelectorAll('.sup button').forEach(e=>e.setAttribute('aria-pressed',e.dataset.i===RV.s))}
  if(a==='rved'){RV={s:'',d:b.d,...rvOf(b.d)};list(G[act])}
  if(a==='rvo'){openDay(b.d);requestAnimationFrame(()=>{const e=$('rvp');e&&scrollTo({top:scrollY+e.getBoundingClientRect().top-80,behavior:'instant'})})}
- if(a==='rvs'){if(!RV.n){toast('اختر رقماً من 1 إلى 10');return}const o=dcopy(RV.d);o.rv={n:RV.n,x:RV.x.trim(),s:RV.s||''};const k='d_'+RV.d,y=scrollY;RV=null;put({[k]:o});scrollTo({top:y,behavior:'instant'});toast('انحفظ تقييمك')}}
+ if(a==='rvs'){if(!RV.n){snd('error');toast('اختر رقماً من 1 إلى 10');return}const o=dcopy(RV.d);o.rv={n:RV.n,x:RV.x.trim(),s:RV.s||''};const k='d_'+RV.d,y=scrollY;RV=null;snd('review');put({[k]:o});scrollTo({top:y,behavior:'instant'});toast('انحفظ تقييمك')}}
 
 /* first run: days and lengths come from the 12-week program, hours from the person */
 const GYM=[['قاعة: الجزء العلوي',70],['كيس: تقنية',50],['قاعة: الرجلين + قفز',65],['كيس: جولات قوية',45],['قاعة: الجسم كله',60],['تحمّل هادئ / HIIT',50]];
@@ -502,7 +504,7 @@ function boot(){const t=i=>{const m=/^(\d\d):(\d\d)/.exec($(i).value);return m?+
  if(f!==null&&!(m>=5&&m<=600)){$('se').textContent='اكتب مدة الطبخ بالدقائق.';return}
  if(g!==null)GYM.forEach(([n,d],i)=>ch['i_gym'+i]={n,c:'gym',days:[i],s:g,m:d,o:'',from:w,to:''});
  if(f!==null)ch.i_food={n:'الطبخ',c:'food',days:[0,1,2,3,4,5,6],s:f,m,o:'',from:w,to:''};
- V={v:'week',m:'days',d:today(),k:today()};put(ch);scrollTo(0,0);toast('جدولك جاهز');setTimeout(firstTour,900)}
+ snd('allDone');V={v:'week',m:'days',d:today(),k:today()};put(ch);scrollTo(0,0);toast('جدولك جاهز');setTimeout(firstTour,900)}
 
 setInterval(()=>{if(V.v==='day'&&V.d===today()&&!raf)raf=requestAnimationFrame(draw)},60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!document.querySelector('dialog[open]')&&!(V.v==='prog')){sync();if(items().length)render()}});
@@ -540,11 +542,17 @@ $('tnx').onclick=()=>TI===TOUR.length-1?endTour():step(1);$('tbk').onclick=()=>s
 document.addEventListener('keydown',e=>{if(!$('tour').hidden&&e.key==='Escape')endTour()});
 const firstTour=()=>{let d=1;try{d=localStorage.getItem('jadwal-tour')}catch(e){}if(!d&&items().length&&$('gate').hidden&&$('tour').hidden&&!document.querySelector('dialog[open]'))tour()};
 
+/* plain buttons get a tap or a chip; sheets breathe in and out; bigger sounds take over by themselves */
+document.addEventListener('click',e=>{const b=e.target.closest('button,.card');if(!b||b.disabled||b.closest('nav,#gate,#toast')||b.matches('.ck,[data-a=tick],[data-a=tdone],[data-a^=rv],[data-a=snd]'))return;snd(b.closest('.ch,.sup')?'chip':'tap')},true);
+{const mo=new MutationObserver(l=>l.forEach(m=>snd(m.target.open?'open':'close')));document.querySelectorAll('dialog').forEach(d=>mo.observe(d,{attributes:true,attributeFilter:['open']}))}
+const SL=[[0,'صامت'],[.45,'هادئ'],[1,'كامل']];
+const sndPan=()=>window.SFX?`<div class="pan"><h3>الأصوات</h3><div class="ch" style="margin:8px 0 14px">${SL.map(([v,n])=>`<button data-a="snd" data-i="${v}" aria-pressed="${SFX.level===v}">${n}</button>`).join('')}</div></div>`:'';
+
 /* the hideout door: hold until the ring closes */
 {const ga=$('gate'),gb=$('gb'),gc=$('gc'),x=gc.getContext('2d');let v=0,hold=false,rf=0,away=0;
  function paintG(){const w=gc.clientWidth,k=Math.min(3,devicePixelRatio||1);if(w&&gc.width!==Math.round(w*k))gc.width=gc.height=Math.round(w*k);const s=w/1.24,C=w/2,R=s/2;x.setTransform(k,0,0,k,0,0);x.clearRect(0,0,w,w);
   for(const p of P){const an=p.a*Math.PI*2-Math.PI/2,X=C+Math.cos(an)*p.r*R,Y=C+Math.sin(an)*p.r*R,l=p.a%1<v;if(l){const d=s*.12;x.globalCompositeOperation='lighter';x.drawImage(glow('#3a35ff'),X-d/2,Y-d/2,d,d);x.globalCompositeOperation='source-over'}x.fillStyle=l?'#fff':'rgba(255,255,255,.2)';x.beginPath();x.arc(X,Y,s*(l?.0095:.0036),0,7);x.fill()}
-  v=Math.max(0,Math.min(1,v+(hold?.022:-.04)));if(v>=1){hold=false;rf=0;try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}ga.classList.add('out');setTimeout(()=>{ga.hidden=true;v=0;firstTour()},still.matches?0:500);return}
+  v=Math.max(0,Math.min(1,v+(hold?.022:-.04)));try{window.SFX&&SFX.door(hold&&v<1?v:null)}catch(e){}if(v>=1){hold=false;rf=0;snd('unlock');try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}ga.classList.add('out');setTimeout(()=>{ga.hidden=true;v=0;firstTour()},still.matches?0:500);return}
   rf=hold||v>0?requestAnimationFrame(paintG):0}
  const down=e=>{e.preventDefault();hold=true;if(!rf)rf=requestAnimationFrame(paintG)},up=()=>hold=false;
  gb.addEventListener('pointerdown',down);for(const n of['pointerup','pointercancel','pointerleave'])gb.addEventListener(n,up);gb.addEventListener('contextmenu',e=>e.preventDefault());

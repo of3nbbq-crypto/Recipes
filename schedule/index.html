@@ -133,6 +133,10 @@ dialog input,dialog textarea{width:100%;min-height:48px;padding:10px 14px;border
 .tf{padding:16px}.tf input{width:100%;min-height:48px;padding:10px 14px;border-radius:16px;border:1px solid var(--line);background:#08080b;font-size:16px;color:var(--ink)}.tf .ch{margin:10px 0}.tf .ch button,.tf label{margin:0}.tf .two{align-items:end;margin-top:4px}
 .nowc{padding:16px 18px;border-color:color-mix(in srgb,var(--c) 55%,transparent);background:radial-gradient(90% 120% at 0 110%,var(--d),transparent),var(--panel)}.nowc small{color:var(--l);font-size:14px}.nowc>b{display:block;font-size:24px;line-height:1.35;margin-bottom:12px;overflow-wrap:anywhere}.bb2{display:flex;gap:10px}
 #mvq{margin-bottom:10px}#mvq button{flex-direction:column;gap:0;justify-content:center;min-height:52px;font-weight:600}#mvq small{font-weight:400;font-size:13px;color:var(--mute)}
+.kn{font-size:38px;font-weight:700;line-height:1;color:var(--k);text-shadow:0 0 22px color-mix(in srgb,var(--k) 55%,transparent)}
+.kbar{position:relative;height:12px;border-radius:99px;background:#24222d;margin:16px 0 4px}.kbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(to left,#ff8a1f,#ffe07a);box-shadow:0 0 14px -2px #ff8a1f}.kbar u{position:absolute;top:-4px;width:2px;height:20px;background:#fff;border-radius:2px}
+.kc input,.kc select{width:100%;min-height:48px;padding:10px 14px;border-radius:16px;border:1px solid var(--line);background:#08080b;font-size:16px;color:var(--ink)}.kadd{display:grid;grid-template-columns:92px 1fr auto;gap:8px;margin:6px 0 10px}.kadd .pri{padding:0 18px}.two2{grid-template-columns:1fr auto;align-items:end;margin-top:12px}.kc label{color:var(--mute);font-size:14px;margin:0;display:block}.kc label.lb2{margin:12px 0 6px}.kc label input{margin-top:4px}
+.tri{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.kc details{margin:12px 0;border:1px solid var(--line);border-radius:20px;padding:4px 14px}.kc summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer}.kc details[open]{padding-bottom:14px}.kc .wide{margin:12px 0 0}
 .rv{padding:18px}.rv h2{margin:0;font-size:20px}.rvh{display:flex;align-items:center;gap:14px}.rvh>div{flex:1}.rvh small{color:var(--mute)}
 .mk{display:grid;place-items:center;width:62px;height:62px;border-radius:50%;font-size:25px;border:2px solid var(--k);box-shadow:0 0 18px -2px var(--k),inset 0 0 14px -4px var(--k);flex:none}
 .sup{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}.sup button{min-height:48px;border-radius:18px;border:1px solid var(--line);font-weight:600}.sup button[aria-pressed=true]{background:var(--k);border-color:var(--k);color:#08080b}
@@ -305,6 +309,7 @@ function select(i){
  $('rec').hidden=!(g&&g.x&&g.x.c==='food');$('rec').textContent=g&&g.nn?'غيّر الوصفة':'اختر وصفة';
  light();list(g)}
 function list(g){
+ kread();
  if($('rvt')&&RV)RV.x=$('rvt').value;
  let h='';
  if(V.v==='day'){const a=on(V.d);
@@ -315,8 +320,8 @@ function list(g){
  else{h=g&&g.r.length?`<div class="pan">${g.r.map(e=>row(e.d,e.x,(V.m==='cats'?DN[dow(e.d)]+' · ':'')+clock(e.x.s))).join('')}</div>`:empty(G.length?'ما عندك شيء بهذا اليوم.':'أسبوعك فارغ. أضف أول واجب وحدد يومه وساعته.');}
  if(items().length&&(V.v==='day'?V.d===today():V.m==='days'&&wk(V.d)===wk(today())))h=nowCard()+h;
  if(!items().length)h=first();
- else if(V.v==='day'){const d=V.d===today()&&now()<300?plus(V.d,-1):V.d;if(d<=today())h+=review(d)}
- else if(V.m==='days')h+=weekReview();
+ else if(V.v==='day'){const d=V.d===today()&&now()<300?plus(V.d,-1):V.d;if(d<=today())h+=kcal(d)+review(d)}
+ else if(V.m==='days')h+=kcWeek()+weekReview();
  $('list').innerHTML=h}
 const empty=t=>`<div class="pan"><div class="empty"><p>${t}</p><button data-a="new">أضف واجبًا</button></div></div>`;
 const row=(d,x,s,sel)=>{const c=cat(x.c);return`<div class="row ${isDone(d,x.id)?'dn':''} ${sel?'sel':''}" style="${css([c.c,c.d,c.l])}">${ck(d,x)}<button class="t" data-a="open" data-d="${esc(d)}" data-i="${esc(x.id)}"><b>${esc(x.n)}</b>${recipe(d,x.id)?`<small class="rn">${esc(recipe(d,x.id))}</small>`:''}<small>${s}</small>${sel&&x.o?`<small>${esc(x.o)}</small>`:''}</button><span class="dur">${dur(x.m)}</span></div>`};
@@ -374,7 +379,7 @@ function openTab(k){
 $('prog').onclick=()=>program($('prog').dataset.c);
 $('add').onclick=()=>edit();
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]'),c=e.target.closest('.card');
- if(b){const s=b.dataset;if(s.a==='tab')openTab(s.k);if(s.a.startsWith('rv')){rvAct(s.a,s);return}if(s.a==='later'){mover(today(),s.i);return}if(s.a==='tadd')tadd();if(s.a==='tm'){TM=+s.i;tasksView()}if(s.a==='td'){TD=s.i;const y=$('td').scrollLeft;tasksView();$('td').scrollLeft=y}if(s.a==='tday')dayFor(s.i);if(s.a==='dset')setDay(s.i);if(s.a==='tour')tour();if(s.a==='tdone')tdone(s.i);if(s.a==='tgo')place(s.i,today());if(s.a==='tdel'){const o=docs[s.i],q=plan(s.i),c={[s.i]:null},b={[s.i]:o};if(q){c[q.id]=null;b[q.id]=docs[q.id]}undo1(c,'انحذفت',b)}if(s.a==='any'){const o=open_();const t=o[Math.floor(Math.random()*o.length)];GP=[today()];one(t)}if(s.a==='gap')pickTask(V.d,+s.s,+s.e);if(s.a==='exam')exam();if(s.a==='mode')mode(s.i);if(s.a==='snd'&&window.SFX&&SFX.level!==+s.i){SFX.level=+s.i;programs();snd('done')}if(s.a==='gate'){put({c_set:{...cset(),gate:!cset().gate}});programs()}if(s.a==='paste')paste();if(s.a==='boot')boot();if(s.a==='goal')goal(s.i);if(s.a==='copy')copyAll();if(s.a==='back')restore();if(s.a==='tick')tick(s.d,s.i);if(s.a==='edit')edit(s.i);if(s.a==='new')edit();if(s.a==='prog')program(s.c);
+ if(b){const s=b.dataset;if(s.a==='tab')openTab(s.k);if(s.a.startsWith('kc')){kcAct(s.a,s);return}if(s.a.startsWith('rv')){rvAct(s.a,s);return}if(s.a==='later'){mover(today(),s.i);return}if(s.a==='tadd')tadd();if(s.a==='tm'){TM=+s.i;tasksView()}if(s.a==='td'){TD=s.i;const y=$('td').scrollLeft;tasksView();$('td').scrollLeft=y}if(s.a==='tday')dayFor(s.i);if(s.a==='dset')setDay(s.i);if(s.a==='tour')tour();if(s.a==='tdone')tdone(s.i);if(s.a==='tgo')place(s.i,today());if(s.a==='tdel'){const o=docs[s.i],q=plan(s.i),c={[s.i]:null},b={[s.i]:o};if(q){c[q.id]=null;b[q.id]=docs[q.id]}undo1(c,'انحذفت',b)}if(s.a==='any'){const o=open_();const t=o[Math.floor(Math.random()*o.length)];GP=[today()];one(t)}if(s.a==='gap')pickTask(V.d,+s.s,+s.e);if(s.a==='exam')exam();if(s.a==='mode')mode(s.i);if(s.a==='snd'&&window.SFX&&SFX.level!==+s.i){SFX.level=+s.i;programs();snd('done')}if(s.a==='gate'){put({c_set:{...cset(),gate:!cset().gate}});programs()}if(s.a==='paste')paste();if(s.a==='boot')boot();if(s.a==='goal')goal(s.i);if(s.a==='copy')copyAll();if(s.a==='back')restore();if(s.a==='tick')tick(s.d,s.i);if(s.a==='edit')edit(s.i);if(s.a==='new')edit();if(s.a==='prog')program(s.c);
   if(s.a==='open'){if(V.v==='week')openDay(s.d,s.i);else{const i=G.findIndex(g=>g.k===s.i);const y=G[i]&&G[i].x;if(y&&V.d===today()&&!y.fx&&y.s+y.m<=now()&&!isDone(V.d,y.id)){jump(i);mover(V.d,y.id)}else if(i===act)edit(s.i);else jump(i)}}}
  else if(c){const i=+c.dataset.n;i===act?openCard(i):jump(i)}});
 
@@ -432,7 +437,7 @@ function sync(){
 
 /* recipe names come from the cooking app itself, so new ones appear here too */
 let RC=[];try{RC=JSON.parse(localStorage.getItem('jadwal-rc')||'[]')}catch(e){}
-fetch('../').then(r=>r.ok?r.text():'').then(t=>{const a=[...t.matchAll(/\{n:'([^']+)',d:'([^']+)',t:\d+/g)].map(m=>[m[1],m[2]]);if(a.length){RC=a;try{localStorage.setItem('jadwal-rc',JSON.stringify(a))}catch(e){}}}).catch(()=>{});
+fetch('../').then(r=>r.ok?r.text():'').then(t=>{const q=[...t.matchAll(/\{n:'([^']+)',d:'([^']+)',t:\d+/g)],a=q.map((m,i)=>{const k=/\bk:\[(\d+),/.exec(t.slice(m.index,q[i+1]?q[i+1].index:m.index+1500));return[m[1],m[2],k?+k[1]:0]});if(a.length){RC=a;try{localStorage.setItem('jadwal-rc',JSON.stringify(a))}catch(e){}}}).catch(()=>{});
 const recipe=(d,id)=>(dayDoc(d).rec||{})[id];
 let RP=null;function recipes(){const g=G[act];if(!g||!g.x)return;RP=[g.d,g.x.id];$('rq').value='';rlist();$('rc').showModal()}
 function rlist(){const q=$('rq').value.trim(),a=RC.filter(r=>!q||(r[0]+' '+r[1]).includes(q));$('rl').innerHTML=(a.length?a.map(r=>`<button class="rr" data-n="${esc(r[0])}"><b>${esc(r[0])}</b><small>${esc(r[1])}</small></button>`).join(''):`<p>${RC.length?'لا توجد وصفة بهذا الاسم.':'لم تُحمّل الوصفات. تأكد من الإنترنت وافتح التطبيق مرة ثانية.'}</p>`)}
@@ -480,6 +485,46 @@ function nowCard(){const d=today(),n=now(),a=on(d).filter(x=>!isDone(d,x.id)),c=
  return`<div class="pan nowc" style="${css([k.c,k.d,k.l])}"><small>${w?esc(w)+'، ':''}${c?'هذا وقته الآن':l<60?'بعد '+dur(l):'التالي '+clock(x.s)}</small><b>${esc(recipe(d,x.id)||x.n)}</b><div class="bb2">${c||l<=60?`<button class="pri" data-a="tick" data-d="${d}" data-i="${esc(x.id)}">خلّصته</button>`:''}${x.fx?'':`<button class="go2" data-a="later" data-i="${esc(x.id)}">أجّله</button>`}</div></div>`}
 let rang='';setInterval(()=>{const d=today(),n=now(),x=on(d).find(x=>x.s===n&&!isDone(d,x.id));if(!x||document.hidden||rang===d+x.id)return;rang=d+x.id;snd('now');const w=cset().name;if(!document.querySelector('dialog[open]')&&!$('rvt')&&V.v!=='prog'&&V.v!=='tasks')render();toast((w?'هيا '+w+'، ':'')+'وقت '+x.n);try{navigator.vibrate&&navigator.vibrate([80,60,80])}catch(e){}},20000);
 
+/* calorie deficit: what the day burns (maintenance + training) minus what was eaten.
+   settings in c_set.kc {t maintenance, g goal, w weight, x sex}; a day in d_.kc {t, b training, e:[{n,k}]} */
+const kcs=()=>cset().kc||{},kcOf=d=>dayDoc(d).kc,eat=k=>(k.e||[]).reduce((t,x)=>t+ +x.k,0),burn=k=>(+k.t||0)+(+k.b||0),gap=k=>burn(k)-eat(k),num0=n=>Math.round(n).toLocaleString('en-US');
+let KD={k:'',n:'',b:null,set:false,f:{}};
+const over=(d,h=21)=>d<today()||new Date().getHours()>=h;
+const low=(k,d)=>over(d)&&k.e&&k.e.length&&(gap(k)>1000||eat(k)<(kcs().x==='f'?1200:1500));
+/* rough extra burn of the training ticked that day, resting part taken out */
+const est=d=>{const w=kcs().w;if(!w)return 0;return Math.round(on(d).filter(x=>x.c==='gym'&&isDone(d,x.id)).reduce((t,x)=>t+(/كيس/.test(x.n)?4.5:/تحمّل|HIIT/.test(x.n)?5:3.5)*w*x.m/60,0)/10)*10};
+function kcal(d){const s=kcs(),k=kcOf(d)||{},e=k.e||[];
+ if(!s.t||KD.set){const f=KD.f;return`<div class="pan rv kc" id="kcp"><h2>عجز السعرات</h2><p class="lb2">أول شي: كم سعرة تحتاج باليوم حتى يثبت وزنك؟ إذا تعرفها اكتبها، وإذا ما تعرفها احسبها من جسمك.</p>
+ <label class="lb2" for="kt">سعرات الثبات</label><input id="kt" type="number" inputmode="numeric" value="${esc(f.t??s.t??'')}" placeholder="من حسابك أو من الحاسبة تحت">
+ <details ${f.o?'open':''}><summary>احسبها لي</summary><div class="ch" id="ksx">${[['m','ذكر'],['f','أنثى']].map(([v,n])=>`<button data-a="kcx" data-i="${v}" aria-pressed="${(f.x||s.x||'m')===v}">${n}</button>`).join('')}</div><div class="tri"><label for="kw">الوزن كغ<input id="kw" type="number" inputmode="decimal" value="${esc(f.w??s.w??'')}"></label><label for="kh">الطول سم<input id="kh" type="number" inputmode="numeric" value="${esc(f.h??s.h??'')}"></label><label for="ka">العمر<input id="ka" type="number" inputmode="numeric" value="${esc(f.a??s.a??'')}"></label></div><label class="lb2" for="kf">حركتك باليوم بدون التمرين</label><select id="kf">${[[1.2,'جالس أغلب الوقت'],[1.375,'أمشي شوية'],[1.55,'واقف وأتحرك هواي']].map(([v,n])=>`<option value="${v}" ${+(f.f??s.f??1.2)===v?'selected':''}>${n}</option>`).join('')}</select><button class="wide ln" data-a="kccalc" style="margin-top:12px">احسب</button></details>
+ <label class="lb2" for="kg">العجز اللي تريده باليوم</label><input id="kg" type="number" inputmode="numeric" min="0" max="1000" value="${esc(f.g??s.g??500)}"><p class="lb2">300 إلى 500 مناسب لأغلب الناس اللي يتمرنون. الحد هنا 1000.</p><button class="pri wide" data-a="kcsave">احفظ</button>${s.t?'<button class="del2" data-a="kcno">رجوع</button>':''}</div>`}
+ const K={...k,t:k.t||s.t},g=gap(K),E=eat(K),B=burn(K),left=B-(s.g??500)-E,q=est(d),rc=on(d).filter(x=>x.c==='food').map(x=>recipe(d,x.id)).map(n=>RC.find(r=>r[0]===n)).filter(r=>r&&r[2]&&!e.some(x=>x.n===r[0]));
+ return`<div class="pan rv kc" id="kcp"><div class="rvh"><div><h2>${g>=0?'عجز السعرات':'فائض السعرات'}${over(d)?'':' لحد الآن'}</h2><small>حرقت ${num0(B)} · أكلت ${num0(E)}</small></div><b class="kn" style="--k:${!e.length?'#9b98a8':g<0?'#ff5a5f':low(K,d)?'#ffb02e':'#2fd38f'}">${e.length?num0(Math.abs(g)):'—'}</b></div>
+ <div class="kbar"><i style="width:${Math.min(100,E/Math.max(1,B)*100)}%"></i><u style="inset-inline-start:${Math.max(0,Math.min(100,(B-(s.g??500))/Math.max(1,B)*100))}%"></u></div>
+ <p class="lb2">${low(K,d)?'<span style="color:#ffb02e">أكلك قليل على جسمك اليوم، خصوصاً ويا التمرين. كمّل وجبة، لأن العجز الكبير يأكل من عضلك وطاقتك.</span>':!e.length?'سجّل أكلك حتى ينحسب العجز.':left>=0?`باقي لك ${num0(left)} سعرة وتوصل عجز ${num0(s.g??500)}.`:`عدّيت هدفك بـ ${num0(-left)} سعرة. يوم واحد ما يخرب أسبوعك.`}</p>
+ <div class="kadd"><input id="kk" type="number" inputmode="numeric" placeholder="سعرات" aria-label="سعرات الوجبة" value="${esc(KD.k)}"><input id="kn" maxlength="40" placeholder="شنو أكلت؟ (اختياري)" aria-label="اسم الوجبة" value="${esc(KD.n)}"><button class="pri" data-a="kcadd" data-d="${d}">أضف</button></div>
+ ${rc.length?`<div class="ch">${rc.map(r=>`<button data-a="kcrec" data-d="${d}" data-i="${esc(r[0])}">${esc(r[0])} · ${r[2]}</button>`).join('')}</div>`:''}
+ ${e.map((x,i)=>`<div class="row"><div class="t"><b>${esc(x.n||'وجبة')}</b></div><span class="dur">${num0(+x.k)}</span><button class="xx" data-a="kcdel" data-d="${d}" data-i="${i}" aria-label="حذف ${esc(x.n||'وجبة')}">×</button></div>`).join('')}
+ <div class="kadd two2"><label for="kb">حرق التمرين<input id="kb" type="number" inputmode="numeric" value="${esc(KD.b??(k.b||''))}" placeholder="0"></label><button class="go2" data-a="kcb" data-d="${d}">احفظ الحرق</button></div>
+ ${q&&q!==+k.b?`<div class="ch"><button data-a="kce" data-d="${d}" data-i="${q}">من تمرينك المنجز: حوالي ${num0(q)}</button></div>`:''}
+ <button class="del2" data-a="kcset">الثبات ${num0(K.t)} · الهدف ${num0(s.g??500)} · تعديل</button></div>`}
+function kcWeek(){const w=wk(V.d),a=[...Array(7)].map((_,i)=>plus(w,i)).map(d=>({d,k:kcOf(d)})),f=a.filter(e=>e.k&&e.k.e&&e.k.e.length),c=f.filter(e=>e.d<today());if(!f.length)return'';const T=c.reduce((t,e)=>t+gap(e.k),0),pos=T>=0;
+ return`<div class="pan rv kc"><div class="rvh"><div><h2>${pos?'عجز الأسبوع':'فائض الأسبوع'}</h2><small>${c.length?`${c.length===1?'يوم واحد مكتمل':c.length===2?'يومان مكتملان':c.length+' أيام مكتملة'} · المعدل ${num0(Math.abs(T/c.length))} باليوم`:'يظهر المجموع بعد ما يكتمل أول يوم'}</small></div><b class="kn" style="--k:${!c.length?'#9b98a8':pos?'#2fd38f':'#ff5a5f'}">${c.length?num0(Math.abs(T)):'—'}</b></div>
+ <div class="bars">${a.map(e=>{const h=e.k&&e.k.e&&e.k.e.length?gap(e.k):null;return`<button data-a="kco" data-d="${e.d}" ${e.d>today()?'disabled':''} aria-label="${DN[dow(e.d)]}: ${h===null?'بدون تسجيل':(h>=0?'عجز ':'فائض ')+num0(Math.abs(h))}"><span>${h===null?'':num0(Math.abs(h))}</span><i style="height:${h===null?3:Math.max(6,Math.min(80,Math.abs(h)/1000*80))}px;--k:${h===null?'#34313f':h<0?'#ff5a5f':h>1000?'#ffb02e':'#2fd38f'}"></i>${DS[dow(e.d)]}</button>`}).join('')}</div>${c.length&&pos&&T>=700?`<p class="lb2">يعادل تقريباً ${(T/7700).toFixed(1)} كغ دهون. الميزان يتأثر بالماي أيضاً، فاحكم على كم أسبوع.</p>`:''}</div>`}
+const kread=()=>{if(KD.hold)return;if($('kk')){KD.k=$('kk').value;KD.n=$('kn').value;const v=$('kb').value;if(v!==$('kb').defaultValue)KD.b=v}if($('kt')){const v=i=>$(i).value;KD.f={...KD.f,t:v('kt'),w:v('kw'),h:v('kh'),a:v('ka'),f:v('kf'),g:v('kg'),o:document.querySelector('.kc details').open}}};
+function kcput(d,f,t,b){const o=dcopy(d),y=scrollY,was=docs['d_'+d]?JSON.parse(JSON.stringify(docs['d_'+d])):null;o.kc={e:[],...o.kc};o.kc.t=o.kc.t||kcs().t;f(o.kc);put({['d_'+d]:o});scrollTo({top:y,behavior:'instant'});toast(t,b?()=>put({['d_'+d]:was}):undefined)}
+function kcAct(a,b){kread();const d=b.d,bad=t=>{snd('error');toast(t)},redo=()=>{const y=scrollY;KD.hold=true;list(G[act]);KD.hold=false;scrollTo({top:y,behavior:'instant'})};
+ if(a==='kcadd'){const v=Math.round(+KD.k);if(!(v>=1&&v<=6000))return bad('اكتب السعرات بين 1 و6000');const n=KD.n.trim();KD.k='';KD.n='';$('kk').value='';$('kn').value='';snd('add');kcput(d,k=>k.e=[...k.e,{n,k:v}],'انضافت '+num0(v)+' سعرة',1)}
+ if(a==='kcrec'){const q=RC.find(r=>r[0]===b.i);if(q){snd('add');kcput(d,k=>k.e=[...k.e,{n:q[0],k:q[2]}],'انضافت '+q[0],1)}}
+ if(a==='kcdel'){snd('remove');kcput(d,k=>k.e=k.e.filter((_,i)=>i!==+b.i),'انحذفت',1)}
+ if(a==='kcb'||a==='kce'){const v=a==='kce'?+b.i:Math.round(+(KD.b??$('kb').value)||0);if(!(v>=0&&v<=4000))return bad('حرق التمرين بين 0 و4000');KD.b=null;$('kb').value=$('kb').defaultValue;snd('save');kcput(d,k=>k.b=v,'انحفظ حرق التمرين',1)}
+ if(a==='kcset'){snd('open');KD.set=true;KD.f={};redo()}
+ if(a==='kcno'){KD.set=false;KD.f={};redo()}
+ if(a==='kcx'){KD.f.x=b.i;KD.f.o=true;redo()}
+ if(a==='kccalc'){const f=KD.f,w=+f.w,h=+f.h,g=+f.a;if(!(w>=35&&w<=250&&h>=130&&h<=220&&g>=18&&g<=90))return bad('دقق الوزن والطول والعمر (18 فما فوق)');f.t=Math.round((10*w+6.25*h-5*g+((f.x||kcs().x)==='f'?-161:5))*+f.f/10)*10;f.o=true;snd('save');redo();toast('ثباتك حوالي '+num0(f.t)+' سعرة')}
+ if(a==='kcsave'){const f=KD.f,t=Math.round(+f.t),g=Math.round(+f.g);if(!(t>=1200&&t<=6000))return bad('سعرات الثبات بين 1200 و6000');if(!(g>=0&&g<=1000))return bad('العجز بين 0 و1000');const y=scrollY;KD.set=false;KD.f={};document.querySelectorAll('.kc input').forEach(e=>e.id='');snd('save');put({c_set:{...cset(),kc:{t,g,w:+f.w||0,h:+f.h||0,a:+f.a||0,f:+f.f||1.2,x:f.x||kcs().x||'m'}}});scrollTo({top:y,behavior:'instant'});toast('انحفظ')}
+ if(a==='kco'){openDay(d);requestAnimationFrame(()=>{const e=$('kcp');e&&scrollTo({top:scrollY+e.getBoundingClientRect().top-80,behavior:'instant'})})}}
+
 /* end-of-day review: a mark from 1 to 10 and the day's mistakes, kept in that day's document */
 let RV=null;
 const rvOf=d=>dayDoc(d).rv,hue=n=>n<=3?'#ff5a5f':n<=6?'#ffb02e':'#2fd38f';
@@ -520,6 +565,7 @@ const TOUR=[
  [null,'.card.on','بطاقة الواجب','اضغط الدائرة لمن تخلص. القلم يعدّل الاسم والساعة والأيام.'],
  [null,'#mvb','ما گدرت بوقته؟','اضغط «أجّل أو انقل»: بعد ساعة، أو العصر، أو باچر. وبيوم مزدحم اختار «10 دقائق تكفي». جدولك الأسبوعي ما يتغير.'],
  [null,'.row.fr','وقت فراغك','كل فراغ محسوب بمدته. اضغط عليه وحط بيه مهمة، أو خليه راحة.'],
+ [null,'#kcp','عجز السعرات','سجّل سعرات أكلك وحرق تمرينك، ويحسب لك عجز اليوم. والمجموع تلگاه بصفحة «الأسبوع».'],
  [null,'#rvp','قيّم يومك','آخر اليوم أعطه رقماً من 1 إلى 10 واكتب أغلاطك، وسجّل مكملاتك. تلگاها مجموعة بصفحة «الأسبوع».'],
  [null,'#add','إضافة موعد','لأي شي جديد: مرة وحدة، أو يتكرر كل أسبوع.'],
  [()=>openTab('tasks'),'.tf','مهام الأسبوع','اكتب المهمة ومدتها، واختار اليوم. إذا تركتها «بأي وقت» تنتظرك بالقائمة لمن تفرغ.'],
@@ -547,7 +593,7 @@ document.addEventListener('keydown',e=>{if(!$('tour').hidden&&e.key==='Escape')e
 const firstTour=()=>{let d=1;try{d=localStorage.getItem('jadwal-tour')}catch(e){}if(!d&&items().length&&$('gate').hidden&&$('tour').hidden&&!document.querySelector('dialog[open]'))tour()};
 
 /* plain buttons get a tap or a chip; sheets breathe in and out; bigger sounds take over by themselves */
-document.addEventListener('click',e=>{const b=e.target.closest('button,.card');if(!b||b.disabled||b.closest('nav,#gate,#toast')||b.matches('.ck,[data-a=tick],[data-a=tdone],[data-a^=rv],[data-a=snd],[data-a=mode]'))return;if(b.getAttribute('aria-pressed')==='true'&&b.closest('#fc,#fr,#fx,#fq,#tm,#td,#dyc'))return;snd(b.closest('.ch,.sup')?'chip':'tap')},true);
+document.addEventListener('click',e=>{const b=e.target.closest('button,.card');if(!b||b.disabled||b.closest('nav,#gate,#toast')||b.matches('.ck,[data-a=tick],[data-a=tdone],[data-a^=rv],[data-a^=kc],[data-a=snd],[data-a=mode]'))return;if(b.getAttribute('aria-pressed')==='true'&&b.closest('#fc,#fr,#fx,#fq,#tm,#td,#dyc'))return;snd(b.closest('.ch,.sup')?'chip':'tap')},true);
 {const mo=new MutationObserver(l=>l.forEach(m=>snd(m.target.open?'open':'close')));document.querySelectorAll('dialog').forEach(d=>mo.observe(d,{attributes:true,attributeFilter:['open']}))}
 const SL=[[0,'صامت'],[.45,'هادئ'],[1,'كامل']];
 const sndPan=()=>window.SFX?`<div class="pan"><h3>الأصوات</h3><div class="ch" style="margin:8px 0 14px">${SL.map(([v,n])=>`<button data-a="snd" data-i="${v}" aria-pressed="${SFX.level===v}">${n}</button>`).join('')}</div></div>`:'';

@@ -366,11 +366,15 @@ function openCard(i){const g=G[i];if(!g)return;if(g.day)openDay(g.d);else if(g.x
 $('prev').onclick=()=>V.v==='day'?go({v:'week',m:'days',k:V.d}):shift(-7);
 $('next').onclick=()=>V.v==='day'?openDay(plus(V.d,1)):shift(7);
 function shift(n){const d=plus(V.d,n);go({d,k:V.m==='days'?plus(G[act]?G[act].k:V.d,n):V.k})}
-function openTab(k){snd('tab',TABS.findIndex(t=>t[0]===k));if(k==='day')openDay(today());else if(k==='prog'||k==='tasks')go({v:k});else go({v:'week',m:k,d:V.v==='prog'||V.v==='tasks'?today():V.d,k:k==='days'?(V.v==='day'?V.d:wk(today())===wk(V.d)?today():V.d):null})}
+function openTab(k){
+ /* already here: no sound, no redraw, just back to the top */
+ if(tab()===k&&(k!=='day'||V.d===today())&&(k!=='days'&&k!=='cats'||wk(V.d)===wk(today()))){if(scrollY>0)scrollTo({top:0,behavior:still.matches?'instant':'smooth'});return}
+ if(tab()===k&&(k==='days'||k==='cats')){snd('tab',TABS.findIndex(t=>t[0]===k));go({v:'week',m:k,d:today(),k:k==='days'?today():V.k});return}
+ snd('tab',TABS.findIndex(t=>t[0]===k));if(k==='day')openDay(today());else if(k==='prog'||k==='tasks')go({v:k});else go({v:'week',m:k,d:V.v==='prog'||V.v==='tasks'?today():V.d,k:k==='days'?(V.v==='day'?V.d:wk(today())===wk(V.d)?today():V.d):null})}
 $('prog').onclick=()=>program($('prog').dataset.c);
 $('add').onclick=()=>edit();
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]'),c=e.target.closest('.card');
- if(b){const s=b.dataset;if(s.a==='tab')openTab(s.k);if(s.a.startsWith('rv')){rvAct(s.a,s);return}if(s.a==='later'){mover(today(),s.i);return}if(s.a==='tadd')tadd();if(s.a==='tm'){TM=+s.i;tasksView()}if(s.a==='td'){TD=s.i;const y=$('td').scrollLeft;tasksView();$('td').scrollLeft=y}if(s.a==='tday')dayFor(s.i);if(s.a==='dset')setDay(s.i);if(s.a==='tour')tour();if(s.a==='tdone')tdone(s.i);if(s.a==='tgo')place(s.i,today());if(s.a==='tdel'){const o=docs[s.i],q=plan(s.i),c={[s.i]:null},b={[s.i]:o};if(q){c[q.id]=null;b[q.id]=docs[q.id]}undo1(c,'انحذفت',b)}if(s.a==='any'){const o=open_();const t=o[Math.floor(Math.random()*o.length)];GP=[today()];one(t)}if(s.a==='gap')pickTask(V.d,+s.s,+s.e);if(s.a==='exam')exam();if(s.a==='mode')mode(s.i);if(s.a==='snd'){SFX.level=+s.i;programs();snd('done')}if(s.a==='gate'){put({c_set:{...cset(),gate:!cset().gate}});programs()}if(s.a==='paste')paste();if(s.a==='boot')boot();if(s.a==='goal')goal(s.i);if(s.a==='copy')copyAll();if(s.a==='back')restore();if(s.a==='tick')tick(s.d,s.i);if(s.a==='edit')edit(s.i);if(s.a==='new')edit();if(s.a==='prog')program(s.c);
+ if(b){const s=b.dataset;if(s.a==='tab')openTab(s.k);if(s.a.startsWith('rv')){rvAct(s.a,s);return}if(s.a==='later'){mover(today(),s.i);return}if(s.a==='tadd')tadd();if(s.a==='tm'){TM=+s.i;tasksView()}if(s.a==='td'){TD=s.i;const y=$('td').scrollLeft;tasksView();$('td').scrollLeft=y}if(s.a==='tday')dayFor(s.i);if(s.a==='dset')setDay(s.i);if(s.a==='tour')tour();if(s.a==='tdone')tdone(s.i);if(s.a==='tgo')place(s.i,today());if(s.a==='tdel'){const o=docs[s.i],q=plan(s.i),c={[s.i]:null},b={[s.i]:o};if(q){c[q.id]=null;b[q.id]=docs[q.id]}undo1(c,'انحذفت',b)}if(s.a==='any'){const o=open_();const t=o[Math.floor(Math.random()*o.length)];GP=[today()];one(t)}if(s.a==='gap')pickTask(V.d,+s.s,+s.e);if(s.a==='exam')exam();if(s.a==='mode')mode(s.i);if(s.a==='snd'&&window.SFX&&SFX.level!==+s.i){SFX.level=+s.i;programs();snd('done')}if(s.a==='gate'){put({c_set:{...cset(),gate:!cset().gate}});programs()}if(s.a==='paste')paste();if(s.a==='boot')boot();if(s.a==='goal')goal(s.i);if(s.a==='copy')copyAll();if(s.a==='back')restore();if(s.a==='tick')tick(s.d,s.i);if(s.a==='edit')edit(s.i);if(s.a==='new')edit();if(s.a==='prog')program(s.c);
   if(s.a==='open'){if(V.v==='week')openDay(s.d,s.i);else{const i=G.findIndex(g=>g.k===s.i);const y=G[i]&&G[i].x;if(y&&V.d===today()&&!y.fx&&y.s+y.m<=now()&&!isDone(V.d,y.id)){jump(i);mover(V.d,y.id)}else if(i===act)edit(s.i);else jump(i)}}}
  else if(c){const i=+c.dataset.n;i===act?openCard(i):jump(i)}});
 
@@ -468,7 +472,7 @@ function one(t){$('gt').textContent='شنو رأيك بهاي؟';$('gl').innerHT
 $('gx').onclick=()=>$('gp').close();$('dyx').onclick=()=>$('dy').close();
 $('gl').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('gp').close();if(b.dataset.g==='more'){const o=open_(),c=o.filter(t=>t.n!==$('gl').querySelector('.big1').textContent),t=(c.length?c:o);one(t[Math.floor(Math.random()*t.length)])}else if(b.dataset.g==='go')place(b.dataset.i,today());else place(b.dataset.i,GP[0],GP[1])};
 function exam(){snd('add');const id='i_ex'+V.d.replace(/-/g,'');put({[id]:{n:'امتحان',c:'uni',date:V.d,s:510,m:330,o:'',fx:true,pad:30}});toast('انضاف الامتحان. عدّل ساعته بالقلم.')}
-function mode(k){snd('mode');const m={...cset().mode};m[today()]=k;put({c_set:{...cset(),mode:m}});programs();toast('وضعك من اليوم: '+MD[k])}
+function mode(k){if(modeOn(today())===k)return;snd('mode');const m={...cset().mode};m[today()]=k;put({c_set:{...cset(),mode:m}});programs();toast('وضعك من اليوم: '+MD[k])}
 async function paste(){let t='';try{t=await navigator.clipboard.readText()}catch(e){}if(t&&t.includes('"i_')){const x=$('bk')||$('pt');if(x)x.value=t;restore(t)}else{const x=$('pt')||$('bk');if(x){x.hidden=false;if(x.value.includes('"i_'))restore(x.value);else{x.focus();toast('الصق النص بالمربع واضغط مرة ثانية')}}}}
 
 /* the one thing on now, or next, with start / postpone at hand */
@@ -488,7 +492,7 @@ function weekReview(){const w=wk(V.d),a=[...Array(7)].map((_,i)=>plus(w,i)).map(
  const avg=g.reduce((t,e)=>t+ +e.v.n,0)/g.length,x=g.filter(e=>e.v.x);
  return`<div class="pan rv"><div class="rvh"><b class="mk" style="--k:${hue(avg)}">${+avg.toFixed(1)}</b><div><h2>معدل أسبوعك</h2><small>من ${g.length===1?'يوم واحد':g.length===2?'يومين':g.length<11?g.length+' أيام':g.length}</small></div></div><div class="bars">${a.map(e=>`<button data-a="rvo" data-d="${e.d}" ${e.d>today()?'disabled':''} aria-label="${DN[dow(e.d)]}: ${e.v?+e.v.n+' من 10':'بدون تقييم'}"><span>${e.v?+e.v.n:''}</span><i style="height:${e.v?e.v.n*8:3}px;--k:${e.v?hue(e.v.n):'#34313f'}"></i>${DS[dow(e.d)]}</button>`).join('')}</div>${(q=>q.length?`<p class="lb2">المكملات كاملة: <b style="color:var(--ink)">${q.filter(e=>e.v.s==='y').length} من ${q.length}</b></p>`:'')(g.filter(e=>SUP[e.v.s]))}${x.length?`<p class="lb2">أغلاط هذا الأسبوع</p>${x.map(e=>`<div class="rvl"><b>${DN[dow(e.d)]}</b><p class="rvx">${esc(e.v.x)}</p></div>`).join('')}`:''}</div>`}
 function rvAct(a,b){if($('rvt')&&RV)RV.x=$('rvt').value;
- if(a==='rvn'){snd('rate',+b.i);RV.n=+b.i;document.querySelectorAll('.ten button').forEach(e=>e.setAttribute('aria-pressed',+e.dataset.i===RV.n))}
+ if(a==='rvn'){if(RV.n===+b.i)return;snd('rate',+b.i);RV.n=+b.i;document.querySelectorAll('.ten button').forEach(e=>e.setAttribute('aria-pressed',+e.dataset.i===RV.n))}
  if(a==='rvp'){snd('chip');RV.s=RV.s===b.i?'':b.i;document.querySelectorAll('.sup button').forEach(e=>e.setAttribute('aria-pressed',e.dataset.i===RV.s))}
  if(a==='rved'){RV={s:'',d:b.d,...rvOf(b.d)};list(G[act])}
  if(a==='rvo'){openDay(b.d);requestAnimationFrame(()=>{const e=$('rvp');e&&scrollTo({top:scrollY+e.getBoundingClientRect().top-80,behavior:'instant'})})}
@@ -543,7 +547,7 @@ document.addEventListener('keydown',e=>{if(!$('tour').hidden&&e.key==='Escape')e
 const firstTour=()=>{let d=1;try{d=localStorage.getItem('jadwal-tour')}catch(e){}if(!d&&items().length&&$('gate').hidden&&$('tour').hidden&&!document.querySelector('dialog[open]'))tour()};
 
 /* plain buttons get a tap or a chip; sheets breathe in and out; bigger sounds take over by themselves */
-document.addEventListener('click',e=>{const b=e.target.closest('button,.card');if(!b||b.disabled||b.closest('nav,#gate,#toast')||b.matches('.ck,[data-a=tick],[data-a=tdone],[data-a^=rv],[data-a=snd]'))return;snd(b.closest('.ch,.sup')?'chip':'tap')},true);
+document.addEventListener('click',e=>{const b=e.target.closest('button,.card');if(!b||b.disabled||b.closest('nav,#gate,#toast')||b.matches('.ck,[data-a=tick],[data-a=tdone],[data-a^=rv],[data-a=snd],[data-a=mode]'))return;if(b.getAttribute('aria-pressed')==='true'&&b.closest('#fc,#fr,#fx,#fq,#tm,#td,#dyc'))return;snd(b.closest('.ch,.sup')?'chip':'tap')},true);
 {const mo=new MutationObserver(l=>l.forEach(m=>snd(m.target.open?'open':'close')));document.querySelectorAll('dialog').forEach(d=>mo.observe(d,{attributes:true,attributeFilter:['open']}))}
 const SL=[[0,'صامت'],[.45,'هادئ'],[1,'كامل']];
 const sndPan=()=>window.SFX?`<div class="pan"><h3>الأصوات</h3><div class="ch" style="margin:8px 0 14px">${SL.map(([v,n])=>`<button data-a="snd" data-i="${v}" aria-pressed="${SFX.level===v}">${n}</button>`).join('')}</div></div>`:'';

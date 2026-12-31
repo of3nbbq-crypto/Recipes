@@ -93,6 +93,9 @@ main{max-width:560px;margin:18px auto 0;padding:0 16px;min-height:66vh}
 #sv{text-align:center;color:var(--mute);font-size:13px;margin:0}
 #add{position:fixed;z-index:6;inset-inline-end:max(20px,calc(50% - 264px));bottom:calc(88px + env(safe-area-inset-bottom,0px));width:60px;height:60px;border-radius:50%;background:#fff;color:#0a0a0e;display:grid;place-items:center;box-shadow:0 8px 30px #000}
 #add svg{width:26px}
+#mic{position:fixed;z-index:6;inset-inline-end:max(20px,calc(50% - 264px));bottom:calc(160px + env(safe-area-inset-bottom,0px));width:60px;height:60px;border-radius:50%;background:#1f8dff;color:#fff;display:grid;place-items:center;box-shadow:0 8px 30px #000,0 0 26px rgba(31,141,255,.45)}#mic svg,#vb svg{width:26px}.nw #mic,.pv #mic{display:none}
+#vb{position:relative;display:grid;place-items:center;width:112px;height:112px;margin:14px auto 10px;border-radius:50%;background:#1b1a24;color:#fff;border:1px solid var(--line)}#vb svg{width:42px}#vb[aria-pressed=true]{background:#1f8dff;border-color:#7df0ff;box-shadow:0 0 44px rgba(31,141,255,.7);animation:vp 1.3s ease-in-out infinite}@keyframes vp{50%{box-shadow:0 0 80px rgba(125,240,255,.75)}}@media(prefers-reduced-motion:reduce){#vb{animation:none!important}}
+#vs{text-align:center;color:var(--mute);margin:0;min-height:24px;overflow-wrap:anywhere}#vr{text-align:center;font-size:19px;font-weight:600;margin:10px 0;min-height:28px;overflow-wrap:anywhere}#vcq{justify-content:center;margin:0 0 14px}#vf{display:grid;grid-template-columns:1fr auto;gap:8px;margin:0}#vf input{min-width:0;min-height:48px;padding:10px 14px;border-radius:16px;border:1px solid var(--line);background:#08080b;font-size:16px;color:var(--ink)}#vf .pri{padding:0 18px}
 .nw #add{display:none}.tv #car,.tv #dots,.tv #pb,.tv #add,.tv header button{display:none}.tv #ttl{grid-column:2}.pv #ring,.pv #car,.pv #dots,.pv #pb,.pv #add,.pv header button{display:none}.pv #ttl{grid-column:2;font-size:20px;padding:8px 0}
 nav{position:fixed;z-index:7;inset:auto 0 0;display:flex;justify-content:center;background:rgba(9,9,12,.96);border-top:1px solid var(--line);padding:4px max(8px,calc(50% - 280px)) calc(4px + env(safe-area-inset-bottom,0px))}
 nav button{flex:1;min-height:60px;display:grid;justify-items:center;align-content:center;gap:3px;font-size:13px;color:var(--mute)}
@@ -108,6 +111,7 @@ nav svg{width:24px}nav button[aria-current=page]{color:var(--ink);font-weight:60
 #toast button{min-height:44px;font-weight:700;color:#9fc4ff}
 </style>
 <main><div id="list"></div><p id="sv" role="status"></p></main>
+<button id="mic" aria-label="قل شنو كملت"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
 <button id="add" aria-label="أضف واجبًا"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 <nav id="nav" aria-label="الأقسام"></nav>
 <div id="toast" role="status" hidden></div>
@@ -177,6 +181,7 @@ dialog input,dialog textarea{width:100%;min-height:48px;padding:10px 14px;border
 <label for="mvc">ساعة ثانية</label><div class="two"><input id="mvc" type="time"><button class="pri" id="mvo">انقل</button></div><p id="mve" role="alert"></p><div class="ch" id="mva"></div></dialog>
 <dialog id="dy" aria-labelledby="dyt"><div class="top"><h2 id="dyt"></h2><button id="dyx">إغلاق</button></div><p class="lb2">أي يوم تسويها؟ أحطها بأول وقت فارغ.</p><div class="ch" id="dyc"></div></dialog>
 <div id="tour" role="dialog" aria-modal="true" aria-labelledby="tt" hidden><i id="spot"></i><div id="tip"><h2 id="tt"></h2><p id="tx"></p><div class="tb"><button class="pri" id="tnx"></button><button id="tbk">رجوع</button><span id="tc"></span><button id="tsk">تخطي</button></div></div></div>
+<dialog id="vc" aria-labelledby="vct"><div class="top"><h2 id="vct">شنو كملت؟</h2><button id="vx">إغلاق</button></div><button id="vb" aria-label="احچي" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><p id="vs"></p><p id="vr" role="status"></p><div class="ch" id="vcq"></div><form id="vf"><input id="vi" autocomplete="off" placeholder="مثلاً: كملت الإنجليزي" aria-label="اكتب شنو كملت"><button class="pri">تم</button></form></dialog>
 <dialog id="gp" aria-labelledby="gt"><div class="top"><h2 id="gt"></h2><button id="gx">إغلاق</button></div><div id="gl"></div></dialog>
 <div id="gate" hidden><canvas id="gc" aria-hidden="true"></canvas><button id="gb" aria-label="اضغط مطولاً للدخول"><span>اضغط مطولاً</span></button></div>
 <dialog id="rc" aria-labelledby="rct"><div class="top"><h2 id="rct">اختر وصفة</h2><button id="rx">إغلاق</button></div><input id="rq" type="search" placeholder="ابحث: دجاج، لحم، بيض…" aria-label="بحث بالوصفات"><div id="rl"></div></dialog>
@@ -439,6 +444,53 @@ $('d1').onclick=()=>{const x=docs[F.id];if(x.date)undoable({[F.id]:null},'انح
 $('d2').onclick=()=>{const x=docs[F.id],past=x.from&&x.from<F.d;undoable({[F.id]:past?{...x,to:F.d}:null},past?'توقّف من هذا اليوم فصاعدًا':'انحذف')};
 $('edx').onclick=()=>$('ed').close();$('ed').addEventListener('close',()=>F=null);
 let tt=0;function toast(t,undo){const e=$('toast');e.textContent=t;if(undo){const b=document.createElement('button');b.textContent='تراجع';b.onclick=()=>{snd('undo');e.hidden=true;undo()};e.append(b)}e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,undo?7000:2200)}
+
+/* voice: say what you finished and today's task is ticked. Never ticks on a guess: unclear words give buttons */
+const nrm=t=>t.toLowerCase().replace(/[\u064b-\u0652\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/ء/g,'').replace(/[گڭ]/g,'ك').replace(/چ/g,'ج').replace(/[^\u0621-\u064aa-z0-9 ]/g,' ').replace(/ +/g,' ').trim();
+const VERB=/^(و|ف)?(كملت|اكملت|خلصت|سويت|انهيت|انجزت|درست|تمرنت|اتمرنت|تدربت|قريت|قرات|اكلت|كليت|تغديت|اتغديت|تعشيت|اتعشيت|تريقت|تريكت|اتريكت|فطرت|لعبت|راجعت|كتبت|تعلمت|طبخت|حضرت|داومت|اشتغلت|finished|done|did)(ه|ها|هم)?$/,NEG=/^(و)?(ما|مو|لم|بعدني|لسه|لسا|راح|اريد|لازم|رح|باجر|باكر)$/;
+const nm=x=>nrm(x.n),has=re=>x=>re.test(nm(x));
+const CON=[[/^(تمرين|تمارين|تمرن|اتمرن|تدرب|قاعه|جيم|جم$|كيس|ملاكمه|بوكس|رياضه|كارديو|gym)/,x=>x.c==='gym'],[/^(فطور|فطرت|ريوق|تريق|تريك|اتريك|رقوق)/,has(/فطور|ريوق/)],[/^(غدا|تغد|اتغد)/,has(/غدا/)],[/^(عشا$|عشاي|تعش|اتعش)/,has(/عشا/)],[/^(طبخ|طبيخ|اكل)/,x=>x.c==='food'],[/^(انكل|انجل|انقل|english)/,has(/english|انكل|انجل/)],[/^(ماركت|تسويق|marketing)/,has(/marketing|ماركت|تسويق/)],[/^(شطرنج|chess)/,has(/chess|شطرنج/)],[/^(كتاب$|كتابي$|قرا|قري|كرايه)/,has(/(^| )(ال)?كتاب( |$)|قرا/)],[/^(خطاب|كتابه|كتبت|بحث)/,has(/خطاب|كتابه|بحث/)],[/^(مراجع|راجع)/,has(/مراجع/)],[/^(دراس|درس)/,x=>/دراس|مراجعه للامتحان/.test(nm(x))],[/^(طبي|معلومات طب)/,has(/طبي/)],[/^(جامعه|دوام|داومت)/,has(/الجامعه$/)],[/^(شغل|اشتغل)/,has(/شغل/)]];
+const bare=w=>{for(const p of['وال','بال','لل','ال','و'])if(w.startsWith(p)&&w.length-p.length>=3)return w.slice(p.length);return w};
+function hear(text){const W=nrm(text).split(' ').filter(Boolean),yst=W.some(w=>/^(ال)?(امس|بارحه|مبارح)$/.test(w)),d=yst||now()<300?plus(today(),-1):today(),A=on(d),T=open_();
+ let neg=false,said=false,all=false;const hit=new Map(),ask=new Map(),dup=[],put_=(m,x,k)=>m.set(x.id,{x,k});
+ if(/(شنو|شكو|ايش|وش|شعندي|التالي|next)/.test(nrm(text))&&!W.some(w=>VERB.test(w))){const n=now(),x=A.find(x=>!isDone(d,x.id)&&x.s+x.m>n);return{say:x?`${x.s<=n?'هسه عندك':'التالي'} ${x.n}، ${clock(x.s)}`:'ما باقي عندك شي اليوم'}}
+ W.forEach((w,i)=>{if(NEG.test(w)){neg=true;return}if(VERB.test(w)){neg=i>0&&NEG.test(W[i-1]);if(!neg)said=true}if(neg)return;
+  if(/^(كلشي|كله|كلها|كلهم|الكل)$/.test(w)||w==='كل'&&/^(شي|شيء)$/.test(W[i+1]||'')){all=true;return}
+  const b=bare(w),c=CON.find(c=>c[0].test(b)||c[0].test(w));let m=c?A.filter(c[1]):[];
+  if(!c&&b.length>=3&&!VERB.test(w))m=A.filter(x=>nm(x).split(' ').some(q=>bare(q)===b));
+  if(m.length>1){const e=m.filter(x=>nm(x).split(' ').some(q=>q.length>2&&!c?.[0].test(bare(q))&&W.some(z=>bare(z)===bare(q))));if(e.length===1)m=e}
+  if(W.some(w=>/امتحان/.test(w))&&m.some(x=>/مراجع/.test(nm(x))))m=m.filter(x=>!/مراجع/.test(nm(x))||/امتحان/.test(nm(x)));
+  const f=m.filter(x=>!isDone(d,x.id));if(m.length&&!f.length)dup.push(...m);else if(f.length===1)put_(hit,f[0],'i');else f.forEach(x=>put_(ask,x,'i'))});
+ if(said&&!hit.size&&!ask.size||said)for(const t of T){const q=nrm(t.n).split(' ').map(bare).filter(z=>z.length>2),g=q.filter(z=>W.some(w=>bare(w)===z)).length;if(q.length&&g/q.length>=.6)put_(hit,t,'t')}
+ for(const k of hit.keys())ask.delete(k);
+ if([...hit.values()].some(h=>[...ask.values()].some(a=>a.x.c===h.x.c)))for(const[k,a]of[...ask])if([...hit.values()].some(h=>h.x.c===a.x.c))ask.delete(k);
+ const rest=A.filter(x=>!isDone(d,x.id));
+ if(all&&said)return{d,ask:rest.map(x=>({x,k:'i'})),all:true,say:rest.length?'أعلّم على الكل؟':'كلشي معلّم من قبل'};
+ if(!said&&hit.size)return{d,ask:[...hit.values(),...ask.values()],say:'كملت هاي؟ اضغطها'};
+ if(hit.size)return{d,hit:[...hit.values()],ask:[...ask.values()]};
+ if(ask.size)return{d,ask:[...ask.values()],say:'أي وحدة كملت؟'};
+ if(dup.length)return{say:`${dup[0].n} معلّمة من قبل`};
+ if(!said&&W.some(w=>NEG.test(w)))return{say:'زين، ما علّمت شي'};
+ return{d,ask:rest.map(x=>({x,k:'i'})),say:rest.length?'ما عرفت أي وحدة. اختارها:':'ما لگيتها بجدولك'}}
+let VR=null,VT=0,VX='',VD=null;
+const speak=t=>{try{if(!window.SFX||!SFX.level||!self.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ar-SA';speechSynthesis.speak(u)}catch(e){}};
+function vdone(d,L){const did=L.filter(h=>h.k==='t'?docs[h.x.id]&&!docs[h.x.id].done:!isDone(d,h.x.id));did.forEach(h=>h.k==='t'?tdone(h.x.id):tick(d,h.x.id));const back=()=>{did.forEach(h=>h.k==='t'?docs[h.x.id]&&docs[h.x.id].done&&tdone(h.x.id):isDone(d,h.x.id)&&tick(d,h.x.id))};
+ const t='تم: '+did.map(h=>h.x.n).join('، ')+(d<today()?' (أمس)':'');$('vr').textContent=t;speak('عاشت إيدك. كملت '+did.map(h=>h.x.n).join(' و '));return back}
+function vrun(text){text=text.trim();if(!text)return;$('vs').textContent='«'+text+'»';const r=hear(text);let back=null;if(r.hit)back=vdone(r.d,r.hit);else{$('vr').textContent=r.say;speak(r.say)}VD=r.d;
+ const q=$('vcq');q.replaceChildren();const btn=(t,f)=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=f;q.append(b)};
+ const undo=f=>{q.replaceChildren();btn('تراجع',()=>{f();q.replaceChildren();$('vr').textContent='رجعتها مثل ما كانت'})};
+ if(back)btn('تراجع',()=>{back();q.replaceChildren();$('vr').textContent='رجعتها مثل ما كانت'});
+ const a=r.ask||[];if(r.all&&a.length>1)btn('كلها ('+a.length+')',()=>undo(vdone(r.d,a)));a.slice(0,12).forEach(h=>btn(h.x.n,()=>undo(vdone(r.d,[h]))))}
+const vkeys=()=>{$('vs').textContent='اكتبها، أو اضغط مايك الكيبورد واحچي';$('vi').focus()};
+function vstop(){clearTimeout(VT);const x=VR;VR=null;$('vb').setAttribute('aria-pressed','false');if(x)try{x.abort()}catch(e){}}
+function vlisten(lang){const R=self.SpeechRecognition||self.webkitSpeechRecognition;try{speechSynthesis.cancel()}catch(e){}vstop();if(!R){vkeys();return}
+ const x=new R();let got='',bad='';VR=x;x.lang=lang||'ar-IQ';x.interimResults=true;x.maxAlternatives=1;$('vr').textContent='';$('vcq').replaceChildren();$('vs').textContent='أسمعك…';$('vb').setAttribute('aria-pressed','true');
+ const fin=()=>{if(VR!==x)return;const t=got;vstop();if(t.trim())vrun(t);else if(bad==='language-not-supported'&&!lang)vlisten('ar-SA');else if(bad&&bad!=='no-speech'&&bad!=='aborted')vkeys();else $('vs').textContent='ما سمعت شي. اضغط المايك وجرّب مرة ثانية'};
+ x.onresult=e=>{got=[...e.results].map(r=>r[0].transcript).join(' ');$('vs').textContent=got;clearTimeout(VT);VT=setTimeout(fin,1600)};x.onerror=e=>{bad=e.error||'x'};x.onend=()=>fin();VT=setTimeout(fin,9000);
+ try{x.start()}catch(e){VR=null;vstop();vkeys()}}
+$('mic').onclick=()=>{$('vr').textContent='';$('vs').textContent='';$('vi').value='';$('vcq').replaceChildren();$('vc').showModal();vlisten()};
+$('vb').onclick=()=>VR?vstop():vlisten();$('vx').onclick=()=>$('vc').close();$('vc').addEventListener('close',()=>{vstop();try{speechSynthesis.cancel()}catch(e){}});
+$('vi').onfocus=()=>vstop();$('vf').onsubmit=e=>{e.preventDefault();vrun($('vi').value);$('vi').value='';$('vi').blur()};
 
 /* linked programs, live inside the app */
 function program(k){const[n,u]=cat(k).links[0],f=document.createElement('iframe');$('pgt').textContent=n;f.src=u;f.title=n;$('pgbox').replaceChildren(f);$('pg').showModal()}

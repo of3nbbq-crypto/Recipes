@@ -273,9 +273,32 @@ function programs(){
  `<button class="pri wide" data-a="tour">شرح التطبيق</button><div class="pan" id="mpan"><h3>وضعي الآن</h3><div class="ch" style="margin:8px 0 14px">${Object.keys(MD).map(k=>`<button data-a="mode" data-i="${k}" aria-pressed="${mo===k}">${MD[k]}</button>`).join('')}</div><p style="margin:0 0 14px;color:var(--mute)">يبدّل جدولك من اليوم: لمن تخلص امتحاناتك اضغط «شغل».</p></div>`+sndPan()+`<div class="pan"><h3>مدخل المخبأ</h3><div class="row"><div class="t"><b>اضغط مطولاً للدخول</b><small>شاشة سوداء وحلقة تنفتح بإصبعك. للأجواء، وليست قفل حماية.</small></div><button class="go2" data-a="gate">${cset().gate?'أطفئه':'شغّله'}</button></div></div>`+goalPan()+'<div class="pan" id="bpan"><h3>نسخة احتياطية</h3><p style="margin:0 0 10px">جدولك محفوظ على هذا الهاتف فقط. انسخ بياناتك من وقت لوقت واحتفظ بها بالملاحظات.</p><textarea id="bk" aria-label="نص النسخة الاحتياطية" placeholder="الصق نسختك هنا"></textarea><div class="bb"><button data-a="copy">انسخ بياناتي</button><button data-a="back">رجّع من النص</button><button data-a="paste">الصق من Claude</button></div></div>'}
 const goalPan=()=>{const a=goals();if(!a.length)return'';return'<div class="pan"><h3>أهداف لوحة تطوري</h3>'+(a.length?a.map(m=>{const u=items().find(x=>x.p===m.id);return`<div class="row"><button class="t" data-a="goal" data-i="${esc(m.id)}"><b>${esc(m.n)}</b><small>${u?'مربوط بـ «'+esc(u.n)+'»':'اضغط حتى تضيفه للجدول'}</small></button><span class="dur">${esc(m.t)} بالأسبوع</span></div>`}).join(''):'<p style="margin:0 0 14px">ما وصلت أهدافك بعد. افتح لوحة تطوري من البطاقة أعلاه، واستورد نسختك الاحتياطية مرة واحدة. بعدها تظهر هنا.</p>')+'</div>'};
 async function copyAll(){const t=JSON.stringify(docs);$('bk').value=t;try{await navigator.clipboard.writeText(t);toast('انسخت')}catch(e){$('bk').select();toast('انسخ النص من المربع')}}
+const num=n=>Number.isFinite(n),valid=o=>o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).length&&Object.entries(o).every(([k,v])=>v&&(/^i_\w+$/.test(k)?typeof v.n==='string'&&num(v.s)&&num(v.m)&&(typeof v.date==='string'||Array.isArray(v.days)):/^d_\d{4}-\d\d-\d\d$/.test(k)||k==='c_set'&&typeof v==='object'||/^t_\w+$/.test(k)&&typeof v.n==='string'&&num(v.m)));
+/* private inbox: inbox.json holds numbered AES-GCM entries. Only a phone that was given the key can read them.
+   entry = {base: docs used only when the plan is empty, merge: fields merged into existing docs, del: ids} */
+const IK='jadwal-key',IS='jadwal-seen';let ibusy=false;
+const plain=x=>x&&typeof x==='object'&&!Array.isArray(x),deep=(a,b)=>{const o={...(plain(a)?a:{})};for(const k of Object.keys(b))if(k!=='__proto__')o[k]=plain(b[k])?deep(o[k],b[k]):b[k];return o};
+const b64=t=>Uint8Array.from(atob(t.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+async function inbox(first){let key;try{key=localStorage.getItem(IK)}catch(e){}
+ if(!key||ibusy||!self.crypto||!crypto.subtle||!first&&(document.querySelector('dialog[open]')||$('gate')&&!$('gate').hidden)||/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||''))return;ibusy=true;
+ try{const get=u=>fetch(u,{cache:'no-store',signal:AbortSignal.timeout?AbortSignal.timeout(9000):undefined}).then(r=>r.ok?r.json():null).catch(()=>null),m=new Map(),got=await Promise.all(['https://raw.githubusercontent.com/of3nbbq-crypto/Recipes/main/schedule/inbox.json','inbox.json'].map(get));
+  got.forEach(a=>Array.isArray(a)&&a.forEach(e=>e&&Number.isInteger(e.n)&&m.set(e.n,e)));
+  if(!m.size){if(first)toast('انحفظ المفتاح. تنزل إضافاتك لما تفتح التطبيق وبيه إنترنت.');return}
+  const ck=await crypto.subtle.importKey('raw',b64(key),'AES-GCM',false,['decrypt']);let seen=+localStorage.getItem(IS)||0,bk={},ch={},fst=!items().length;const cur=k=>k in ch?ch[k]:docs[k];
+  for(const e of[...m.values()].sort((a,b)=>a.n-b.n)){if(e.n<=seen)continue;
+   const o=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(e.iv),additionalData:new TextEncoder().encode('jadwal-'+e.n)},ck,b64(e.ct)))),c={};
+   if(o.base&&!items().length&&!Object.keys(ch).some(k=>/^i_/.test(k)))for(const k in o.base)c[k]=k==='c_set'?deep(o.base[k],cur(k)||{}):o.base[k];
+   for(const k in o.merge||{})c[k]=deep(k in c?c[k]:cur(k)||(/^d_/.test(k)?{done:{},skip:{}}:{}),o.merge[k]);
+   if(Object.keys(c).length&&!valid(c))throw new Error('entry '+e.n);
+   for(const k of o.del||[])if(/^[it]_\w+$/.test(k)&&cur(k))c[k]=null;
+   Object.assign(ch,c);seen=e.n}
+  const ks=Object.keys(ch);if(ks.length){for(const k of ks)bk[k]=docs[k]||null;snd('allDone');const y=scrollY;put(ch);localStorage.setItem(IS,seen);if(first||fst){V={v:'week',m:'days',d:today(),k:today()};render();scrollTo(0,0)}else{if(V.v==='prog')programs();scrollTo({top:y,behavior:'instant'})}toast('وصلت إضافات من Claude',()=>put(bk));if(fst)setTimeout(firstTour,900)}
+  else{localStorage.setItem(IS,seen);if(first)toast('المفتاح محفوظ، وكل إضافاتك واصلة')}
+ }catch(e){if(first)toast('المفتاح ما فتح الإضافات. انسخ النص كامل وجرّب مرة ثانية.')}finally{ibusy=false}}
 function restore(txt){let o;try{o=JSON.parse(typeof txt==='string'?txt:$('bk').value)}catch(e){}
+ if(o&&typeof o.key==='string'){if(!/^[\w-]{43}$/.test(o.key)){toast('المفتاح ناقص. انسخ النص كامل.');return}try{if(localStorage.getItem(IK)!==o.key){localStorage.setItem(IK,o.key);localStorage.removeItem(IS)}}catch(e){toast('تعذّر حفظ المفتاح');return}document.activeElement&&document.activeElement.blur();inbox(true);return}
  let gone=[];if(o&&(o.set||o.add)){gone=(Array.isArray(o.del)?o.del:[]).filter(k=>/^i_\w+$/.test(k)&&docs[k]);const a=o.add||{},m={};for(const k in a)if(!docs[k])m[k]=a[k];o={...m,...o.set};if(o.c_set)o.c_set={...a.c_set,...docs.c_set,...o.c_set}}
- const num=n=>Number.isFinite(n),ok=o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).length&&Object.entries(o).every(([k,v])=>v&&(/^i_\w+$/.test(k)?typeof v.n==='string'&&num(v.s)&&num(v.m)&&(typeof v.date==='string'||Array.isArray(v.days)):/^d_\d{4}-\d\d-\d\d$/.test(k)||k==='c_set'&&typeof v==='object'||/^t_\w+$/.test(k)&&typeof v.n==='string'&&num(v.m)));
+ const ok=valid(o);
  if(!ok){toast('النص غير صحيح. الصق النسخة كاملة.');return}for(const k of gone)o[k]=null;snd('allDone');const b={};for(const k in o)b[k]=docs[k]||null;const fst=!items().length;put(o);sync();if(fst||V.v!=='prog'){V={v:'week',m:'days',d:today(),k:today()};render();scrollTo(0,0)}else{programs()}toast(fst?'نظامك جاهز':'رجعت بياناتك',()=>put(b));if(fst)setTimeout(firstTour,900)}
 function groups(){
  if(V.v==='day')return on(V.d).map(x=>{const c=cat(x.c);return{k:x.id,n:x.n,ic:c.i,col:[c.c,c.d,c.l],m:x.m,s:x.s,x,d:V.d,sub:clock(x.s)+' – '+clock(x.s+x.m),nn:recipe(V.d,x.id)}});
@@ -478,7 +501,7 @@ $('gx').onclick=()=>$('gp').close();$('dyx').onclick=()=>$('dy').close();
 $('gl').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('gp').close();if(b.dataset.g==='more'){const o=open_(),c=o.filter(t=>t.n!==$('gl').querySelector('.big1').textContent),t=(c.length?c:o);one(t[Math.floor(Math.random()*t.length)])}else if(b.dataset.g==='go')place(b.dataset.i,today());else place(b.dataset.i,GP[0],GP[1])};
 function exam(){snd('add');const id='i_ex'+V.d.replace(/-/g,'');put({[id]:{n:'امتحان',c:'uni',date:V.d,s:510,m:330,o:'',fx:true,pad:30}});toast('انضاف الامتحان. عدّل ساعته بالقلم.')}
 function mode(k){if(modeOn(today())===k)return;snd('mode');const m={...cset().mode};m[today()]=k;put({c_set:{...cset(),mode:m}});programs();toast('وضعك من اليوم: '+MD[k])}
-async function paste(){let t='';try{t=await navigator.clipboard.readText()}catch(e){}if(t&&t.includes('"i_')){const x=$('bk')||$('pt');if(x)x.value=t;restore(t)}else{const x=$('pt')||$('bk');if(x){x.hidden=false;if(x.value.includes('"i_'))restore(x.value);else{x.focus();toast('الصق النص بالمربع واضغط مرة ثانية')}}}}
+async function paste(){let t='';try{t=await navigator.clipboard.readText()}catch(e){}const pk=v=>/"(i_|key")/.test(v);if(t&&pk(t)){const x=$('bk')||$('pt');if(x&&!t.includes('"key"'))x.value=t;restore(t)}else{const x=$('pt')||$('bk');if(x){x.hidden=false;if(pk(x.value))restore(x.value);else{x.focus();toast('الصق النص بالمربع واضغط مرة ثانية')}}}}
 
 /* the one thing on now, or next, with start / postpone at hand */
 function nowCard(){const d=today(),n=now(),a=on(d).filter(x=>!isDone(d,x.id)),c=a.find(x=>x.s<=n&&n<x.s+x.m),x=c||a.find(x=>x.s>n);if(!x)return'';const k=cat(x.c),w=cset().name,l=x.s-n;
@@ -487,7 +510,7 @@ let rang='';setInterval(()=>{const d=today(),n=now(),x=on(d).find(x=>x.s===n&&!i
 
 /* calorie deficit: what the day burns (maintenance + training) minus what was eaten.
    settings in c_set.kc {t maintenance, g goal, w weight, x sex}; a day in d_.kc {t, b training, e:[{n,k}]} */
-const kcs=()=>cset().kc||{},kcOf=d=>dayDoc(d).kc,eat=k=>(k.e||[]).reduce((t,x)=>t+ +x.k,0),burn=k=>(+k.t||0)+(+k.b||0),gap=k=>burn(k)-eat(k),num0=n=>Math.round(n).toLocaleString('en-US');
+const kcs=()=>cset().kc||{},kcOf=d=>dayDoc(d).kc,eat=k=>(k.e||[]).reduce((t,x)=>t+ +x.k,0),burn=k=>(+k.t||+kcs().t||0)+(+k.b||0),gap=k=>burn(k)-eat(k),num0=n=>Math.round(n).toLocaleString('en-US');
 let KD={k:'',n:'',b:null,set:false,f:{}};
 const over=(d,h=21)=>d<today()||new Date().getHours()>=h;
 const low=(k,d)=>over(d)&&k.e&&k.e.length&&(gap(k)>1000||eat(k)<(kcs().x==='f'?1200:1500));
@@ -508,9 +531,9 @@ function kcal(d){const s=kcs(),k=kcOf(d)||{},e=k.e||[];
  <div class="kadd two2"><label for="kb">حرق التمرين<input id="kb" type="number" inputmode="numeric" value="${esc(KD.b??(k.b||''))}" placeholder="0"></label><button class="go2" data-a="kcb" data-d="${d}">احفظ الحرق</button></div>
  ${q&&q!==+k.b?`<div class="ch"><button data-a="kce" data-d="${d}" data-i="${q}">من تمرينك المنجز: حوالي ${num0(q)}</button></div>`:''}
  <button class="del2" data-a="kcset">الثبات ${num0(K.t)} · الهدف ${num0(s.g??500)} · تعديل</button></div>`}
-function kcWeek(){const w=wk(V.d),a=[...Array(7)].map((_,i)=>plus(w,i)).map(d=>({d,k:kcOf(d)})),f=a.filter(e=>e.k&&e.k.e&&e.k.e.length),c=f.filter(e=>e.d<today());if(!f.length)return'';const T=c.reduce((t,e)=>t+gap(e.k),0),pos=T>=0;
+function kcWeek(){const w=wk(V.d),a=[...Array(7)].map((_,i)=>plus(w,i)).map(d=>({d,k:kcOf(d)})),f=a.filter(e=>e.k&&e.k.e&&e.k.e.length&&(e.k.t||kcs().t)),c=f.filter(e=>e.d<today());if(!f.length)return'';const T=c.reduce((t,e)=>t+gap(e.k),0),pos=T>=0;
  return`<div class="pan rv kc"><div class="rvh"><div><h2>${pos?'عجز الأسبوع':'فائض الأسبوع'}</h2><small>${c.length?`${c.length===1?'يوم واحد مكتمل':c.length===2?'يومان مكتملان':c.length+' أيام مكتملة'} · المعدل ${num0(Math.abs(T/c.length))} باليوم`:'يظهر المجموع بعد ما يكتمل أول يوم'}</small></div><b class="kn" style="--k:${!c.length?'#9b98a8':pos?'#2fd38f':'#ff5a5f'}">${c.length?num0(Math.abs(T)):'—'}</b></div>
- <div class="bars">${a.map(e=>{const h=e.k&&e.k.e&&e.k.e.length?gap(e.k):null;return`<button data-a="kco" data-d="${e.d}" ${e.d>today()?'disabled':''} aria-label="${DN[dow(e.d)]}: ${h===null?'بدون تسجيل':(h>=0?'عجز ':'فائض ')+num0(Math.abs(h))}"><span>${h===null?'':num0(Math.abs(h))}</span><i style="height:${h===null?3:Math.max(6,Math.min(80,Math.abs(h)/1000*80))}px;--k:${h===null?'#34313f':h<0?'#ff5a5f':h>1000?'#ffb02e':'#2fd38f'}"></i>${DS[dow(e.d)]}</button>`}).join('')}</div>${c.length&&pos&&T>=700?`<p class="lb2">يعادل تقريباً ${(T/7700).toFixed(1)} كغ دهون. الميزان يتأثر بالماي أيضاً، فاحكم على كم أسبوع.</p>`:''}</div>`}
+ <div class="bars">${a.map(e=>{const h=f.includes(e)?gap(e.k):null;return`<button data-a="kco" data-d="${e.d}" ${e.d>today()?'disabled':''} aria-label="${DN[dow(e.d)]}: ${h===null?'بدون تسجيل':(h>=0?'عجز ':'فائض ')+num0(Math.abs(h))}"><span>${h===null?'':num0(Math.abs(h))}</span><i style="height:${h===null?3:Math.max(6,Math.min(80,Math.abs(h)/1000*80))}px;--k:${h===null?'#34313f':h<0?'#ff5a5f':h>1000?'#ffb02e':'#2fd38f'}"></i>${DS[dow(e.d)]}</button>`}).join('')}</div>${c.length&&pos&&T>=700?`<p class="lb2">يعادل تقريباً ${(T/7700).toFixed(1)} كغ دهون. الميزان يتأثر بالماي أيضاً، فاحكم على كم أسبوع.</p>`:''}</div>`}
 const kread=()=>{if(KD.hold)return;if($('kk')){KD.k=$('kk').value;KD.n=$('kn').value;const v=$('kb').value;if(v!==$('kb').defaultValue)KD.b=v}if($('kt')){const v=i=>$(i).value;KD.f={...KD.f,t:v('kt'),w:v('kw'),h:v('kh'),a:v('ka'),f:v('kf'),g:v('kg'),o:document.querySelector('.kc details').open}}};
 function kcput(d,f,t,b){const o=dcopy(d),y=scrollY,was=docs['d_'+d]?JSON.parse(JSON.stringify(docs['d_'+d])):null;o.kc={e:[],...o.kc};o.kc.t=o.kc.t||kcs().t;f(o.kc);put({['d_'+d]:o});scrollTo({top:y,behavior:'instant'});toast(t,b?()=>put({['d_'+d]:was}):undefined)}
 function kcAct(a,b){kread();const d=b.d,bad=t=>{snd('error');toast(t)},redo=()=>{const y=scrollY;KD.hold=true;list(G[act]);KD.hold=false;scrollTo({top:y,behavior:'instant'})};
@@ -602,7 +625,7 @@ const sndPan=()=>window.SFX?`<div class="pan"><h3>الأصوات</h3><div class=
 {const ga=$('gate'),gb=$('gb'),gc=$('gc'),x=gc.getContext('2d');let v=0,hold=false,rf=0,away=0;
  function paintG(){const w=gc.clientWidth,k=Math.min(3,devicePixelRatio||1);if(w&&gc.width!==Math.round(w*k))gc.width=gc.height=Math.round(w*k);const s=w/1.24,C=w/2,R=s/2;x.setTransform(k,0,0,k,0,0);x.clearRect(0,0,w,w);
   for(const p of P){const an=p.a*Math.PI*2-Math.PI/2,X=C+Math.cos(an)*p.r*R,Y=C+Math.sin(an)*p.r*R,l=p.a%1<v;if(l){const d=s*.12;x.globalCompositeOperation='lighter';x.drawImage(glow('#3a35ff'),X-d/2,Y-d/2,d,d);x.globalCompositeOperation='source-over'}x.fillStyle=l?'#fff':'rgba(255,255,255,.2)';x.beginPath();x.arc(X,Y,s*(l?.0095:.0036),0,7);x.fill()}
-  v=Math.max(0,Math.min(1,v+(hold?.022:-.04)));try{window.SFX&&SFX.door(hold&&v<1?v:null)}catch(e){}if(v>=1){hold=false;rf=0;snd('unlock');try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}ga.classList.add('out');setTimeout(()=>{ga.hidden=true;v=0;firstTour()},still.matches?0:500);return}
+  v=Math.max(0,Math.min(1,v+(hold?.022:-.04)));try{window.SFX&&SFX.door(hold&&v<1?v:null)}catch(e){}if(v>=1){hold=false;rf=0;snd('unlock');try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}ga.classList.add('out');setTimeout(()=>{ga.hidden=true;v=0;firstTour();setTimeout(inbox,300)},still.matches?0:500);return}
   rf=hold||v>0?requestAnimationFrame(paintG):0}
  const down=e=>{e.preventDefault();hold=true;if(!rf)rf=requestAnimationFrame(paintG)},up=()=>hold=false;
  gb.addEventListener('pointerdown',down);for(const n of['pointerup','pointercancel','pointerleave'])gb.addEventListener(n,up);gb.addEventListener('contextmenu',e=>e.preventDefault());
@@ -610,7 +633,7 @@ const sndPan=()=>window.SFX?`<div class="pan"><h3>الأصوات</h3><div class=
  const shut=()=>{if(!cset().gate||!ga.hidden)return;v=0;ga.hidden=false;ga.classList.remove('out');paintG()};
  document.addEventListener('visibilitychange',()=>{if(document.hidden)away=Date.now();else if(away&&Date.now()-away>3e5&&!document.querySelector('dialog[open]'))shut()});
  setTimeout(()=>{shut();if(ga.hidden)firstTour()},0)}
-sync();render();
+sync();render();setTimeout(inbox,400);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(inbox,400)});addEventListener('online',()=>inbox());
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}
 if('serviceWorker'in navigator&&/^http/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
 }

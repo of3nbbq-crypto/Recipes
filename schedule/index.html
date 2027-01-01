@@ -299,7 +299,8 @@ async function inbox(first){let key;try{key=localStorage.getItem(IK)}catch(e){}
   for(const e of[...m.values()].sort((a,b)=>a.n-b.n)){if(e.n<=seen)continue;
    const o=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(e.iv),additionalData:new TextEncoder().encode('jadwal-'+e.n)},ck,b64(e.ct)))),c={};
    if(o.base&&!items().length&&!Object.keys(ch).some(k=>/^i_/.test(k)))for(const k in o.base)c[k]=k==='c_set'?deep(o.base[k],cur(k)||{}):o.base[k];
-   for(const k in o.merge||{})c[k]=deep(k in c?c[k]:cur(k)||(/^d_/.test(k)?{done:{},skip:{}}:{}),o.merge[k]);
+   for(const[a,b]of o.mvrv||[]){const A=cur(a),B=cur(b)||{done:{},skip:{}};if(!A||!A.rv)continue;const q=B.rv;c[b]={...B,rv:q?{...A.rv,...q,x:[q.x,A.rv.x].filter(Boolean).join('\n')}:A.rv};c[a]={...A};delete c[a].rv}
+   for(const k in(o.v===2?o.m2:o.merge)||{})c[k]=deep(k in c?c[k]:cur(k)||(/^d_/.test(k)?{done:{},skip:{}}:{}),(o.v===2?o.m2:o.merge)[k]);
    if(Object.keys(c).length&&!valid(c))throw new Error('entry '+e.n);
    for(const k of o.del||[])if(/^[it]_\w+$/.test(k)&&cur(k))c[k]=null;
    Object.assign(ch,c);seen=e.n}
@@ -354,7 +355,7 @@ function list(g){
  else{h=g&&g.r.length?`<div class="pan">${g.r.map(e=>row(e.d,e.x,(V.m==='cats'?DN[dow(e.d)]+' · ':'')+clock(e.x.s))).join('')}</div>`:empty(G.length?'ما عندك شيء بهذا اليوم.':'أسبوعك فارغ. أضف أول واجب وحدد يومه وساعته.');}
  if(items().length&&(V.v==='day'?V.d===today():V.m==='days'&&wk(V.d)===wk(today())))h=nowCard()+h;
  if(!items().length)h=first();
- else if(V.v==='day'){const d=V.d===today()&&now()<300?plus(V.d,-1):V.d;if(d<=today())h+=kcal(d)+review(d)}
+ else if(V.v==='day'){let d=V.d;if(d===today()&&now()<300){const y=plus(d,-1);h+=`<div class="pan"><p class="lb2" style="margin-top:0">أي يوم تسجل؟</p><div class="ch" style="margin:0">${[[d,'اليوم'],[y,'أمس']].map(([k,t])=>`<button data-a="rvday" data-d="${k}" aria-pressed="${(NY?y:d)===k}">${DN[dow(k)]} · ${t}</button>`).join('')}</div></div>`;if(NY)d=y}if(d<=today())h+=kcal(d)+review(d)}
  else if(V.m==='days')h+=kcWeek()+weekReview();
  $('list').innerHTML=h}
 const empty=t=>`<div class="pan"><div class="empty"><p>${t}</p><button data-a="new">أضف واجبًا</button></div></div>`;
@@ -615,8 +616,10 @@ function kcAct(a,b){kread();const d=b.d,bad=t=>{snd('error');toast(t)},redo=()=>
 let RV=null;
 const rvOf=d=>dayDoc(d).rv,hue=n=>n<=3?'#ff5a5f':n<=6?'#ffb02e':'#2fd38f';
 const SUP={y:['كاملة','#2fd38f'],p:['بعضها','#ffb02e'],n:['لا','#ff5a5f']};
-function review(d){const v=rvOf(d),ti=d===today()?'قيّم يومك':'قيّم '+(d===plus(today(),-1)?'أمس':DN[dow(d)]);
- if(v&&(!RV||RV.d!==d))return`<div class="pan rv" id="rvp"><div class="rvh"><b class="mk" style="--k:${hue(v.n)}">${+v.n}</b><div><h2>${d===today()?'تقييم اليوم':'تقييم '+DN[dow(d)]}</h2><small>${+v.n} من 10${SUP[v.s]?` · المكملات: <span style="color:${SUP[v.s][1]}">${SUP[v.s][0]}</span>`:''}</small></div><button class="go2" data-a="rved" data-d="${d}">تعديل</button></div>${v.x?`<p class="lb2">أغلاطي</p><p class="rvx">${esc(v.x)}</p>`:''}</div>`;
+/* after midnight the person picks which day is being rated; it starts on the day shown in the header */
+let NY=false;
+function review(d){const v=rvOf(d),ti='قيّم يومك: '+DN[dow(d)];
+ if(v&&(!RV||RV.d!==d))return`<div class="pan rv" id="rvp"><div class="rvh"><b class="mk" style="--k:${hue(v.n)}">${+v.n}</b><div><h2>تقييم ${DN[dow(d)]}</h2><small>${+v.n} من 10${SUP[v.s]?` · المكملات: <span style="color:${SUP[v.s][1]}">${SUP[v.s][0]}</span>`:''}</small></div><button class="go2" data-a="rved" data-d="${d}">تعديل</button></div>${v.x?`<p class="lb2">أغلاطي</p><p class="rvx">${esc(v.x)}</p>`:''}</div>`;
  if(!RV||RV.d!==d)RV={d,n:0,x:'',s:''};
  return`<div class="pan rv" id="rvp"><h2>${ti}</h2><p class="lb2">كم تعطيه من 10؟</p><div class="ten">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<button data-a="rvn" data-i="${n}" style="--k:${hue(n)}" aria-pressed="${RV.n===n}">${n}</button>`).join('')}</div><label class="lb2" for="rvt" style="display:block">شنو الأغلاط اللي سويتها؟</label><textarea id="rvt" rows="3" maxlength="1500" placeholder="اكتبها أو قولها بالمايك">${esc(RV.x)}</textarea><p class="lb2">هل كمّلت مكملاتك الغذائية؟</p><div class="sup">${Object.keys(SUP).map(k=>`<button data-a="rvp" data-i="${k}" style="--k:${SUP[k][1]}" aria-pressed="${RV.s===k}">${SUP[k][0]}</button>`).join('')}</div><button class="pri wide" data-a="rvs">احفظ التقييم</button></div>`}
 function weekReview(){const w=wk(V.d),a=[...Array(7)].map((_,i)=>plus(w,i)).map(d=>({d,v:rvOf(d)})),g=a.filter(e=>e.v);if(!g.length)return'';
@@ -625,9 +628,10 @@ function weekReview(){const w=wk(V.d),a=[...Array(7)].map((_,i)=>plus(w,i)).map(
 function rvAct(a,b){if($('rvt')&&RV)RV.x=$('rvt').value;
  if(a==='rvn'){if(RV.n===+b.i)return;snd('rate',+b.i);RV.n=+b.i;document.querySelectorAll('.ten button').forEach(e=>e.setAttribute('aria-pressed',+e.dataset.i===RV.n))}
  if(a==='rvp'){snd('chip');RV.s=RV.s===b.i?'':b.i;document.querySelectorAll('.sup button').forEach(e=>e.setAttribute('aria-pressed',e.dataset.i===RV.s))}
- if(a==='rved'){RV={s:'',d:b.d,...rvOf(b.d)};list(G[act])}
+ if(a==='rved'){RV={s:'',x:'',d:b.d,...rvOf(b.d)};list(G[act])}
+ if(a==='rvday'){NY=b.d!==today();RV=null;snd('chip');const y=scrollY;list(G[act]);scrollTo({top:y,behavior:'instant'})}
  if(a==='rvo'){openDay(b.d);requestAnimationFrame(()=>{const e=$('rvp');e&&scrollTo({top:scrollY+e.getBoundingClientRect().top-80,behavior:'instant'})})}
- if(a==='rvs'){if(!RV.n){snd('error');toast('اختر رقماً من 1 إلى 10');return}const o=dcopy(RV.d);o.rv={n:RV.n,x:RV.x.trim(),s:RV.s||''};const k='d_'+RV.d,y=scrollY;RV=null;snd('review');put({[k]:o});scrollTo({top:y,behavior:'instant'});toast('انحفظ تقييمك')}}
+ if(a==='rvs'){if(!RV.n){snd('error');toast('اختر رقماً من 1 إلى 10');return}const o=dcopy(RV.d);o.rv={n:RV.n,x:RV.x.trim(),s:RV.s||''};const k='d_'+RV.d,y=scrollY,dn=DN[dow(RV.d)];RV=null;snd('review');put({[k]:o});scrollTo({top:y,behavior:'instant'});toast('انحفظ تقييم '+dn)}}
 
 /* first run: days and lengths come from the 12-week program, hours from the person */
 const GYM=[['قاعة: الجزء العلوي',70],['كيس: تقنية',50],['قاعة: الرجلين + قفز',65],['كيس: جولات قوية',45],['قاعة: الجسم كله',60],['تحمّل هادئ / HIIT',50]];

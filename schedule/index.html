@@ -2,6 +2,12 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+<script id="pick">
+/* older iPads cannot run this page: they get old.html, the same app and the same saved data */
+(function(){var ok=false;try{new Function('var a={};return a?.b??1');ok=!!(window.HTMLDialogElement&&HTMLDialogElement.prototype.showModal&&Element.prototype.replaceChildren&&Array.prototype.at&&window.CSS&&CSS.supports('inset','0'))}catch(e){}
+if(!ok){location.replace('old.html');return}
+window.onerror=function(){if(!window.__ok)location.replace('old.html')}})();
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#050507">
@@ -694,6 +700,7 @@ sync();render();setTimeout(inbox,400);document.addEventListener('visibilitychang
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}
 if('serviceWorker'in navigator&&/^http/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
+window.__ok=1;
 </script>
 </body>
 </html>

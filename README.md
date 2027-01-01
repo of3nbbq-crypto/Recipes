@@ -15,3 +15,5 @@
 `schedule/inbox.json`: إضافات مشفّرة (AES-256-GCM) يقرأها هاتف صاحب التطبيق بس. المفتاح ما ينحط بالمستودع أبداً.
 
 `chess/data.enc.json`: بيانات التدريب مشفّرة (AES-256-GCM)، ومفتاحها ما ينحط بالمستودع أبداً. محرك `chess/engine/` هو Stockfish.js 19 برخصة GPLv3: https://github.com/nmrugg/stockfish.js
+
+`schedule/old.html`: نسخة للأجهزة القديمة، تتولد من `index.html` و`sfx.js` بالأمر `node schedule/build-old.mjs`. شغّله بعد كل تعديل عليهم.

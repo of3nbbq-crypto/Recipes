@@ -1,5 +1,5 @@
-const C='schedule-v3',
- ASSETS=['./','index.html','sfx.js','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'],
+const C='schedule-v4',
+ ASSETS=['./','index.html','old.html','sfx.js','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'],
  FONT_HOSTS=['fonts.googleapis.com','fonts.gstatic.com'];
 self.addEventListener('install',e=>{
  e.waitUntil(caches.open(C).then(c=>Promise.all(ASSETS.map(u=>c.add(new Request(u,{cache:'reload'}))))).then(()=>self.skipWaiting()))});

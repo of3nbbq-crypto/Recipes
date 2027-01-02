@@ -37,7 +37,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr)}
 #stage canvas{position:absolute;inset:0;width:100%;height:100%}
 body[data-v=lab] #stage{height:570px}
 body[data-v=prep] #stage{height:340px}
-body[data-v=cook] #stage{height:110px}body[data-v=sec] #stage{height:150px}body[data-v=sauce] #stage{height:190px}
+body[data-v=cook] #stage{height:110px}body[data-v=sec] #stage{height:150px}body[data-v=pantry] #stage{height:120px}body[data-v=sauce] #stage{height:190px}
 .pin{position:absolute;transform:translate(-50%,-50%);z-index:2;display:flex;align-items:center;gap:6px;background:rgba(34,22,22,.84);border:1px solid var(--line);border-radius:99px;padding:4px 10px;font-size:13px;line-height:1.5;white-space:nowrap}
 .pin i{width:8px;height:8px;border-radius:50%;background:var(--mut);flex:none}
 button.pin{min-height:36px}
@@ -141,7 +141,7 @@ textarea{width:100%;min-height:96px;background:var(--glass);border:1px solid var
 <body data-v="ask">
 <header>
  <button class="brand" data-a="home">مختبر البهارات</button>
- <nav class="tabs" aria-label="الأقسام"><button data-a="home" id="t1">اطبخ</button><button data-a="lab" id="t2">البهارات</button><button data-a="sauce" id="t4">الصلصات</button><button data-a="sec" id="t3">الأسرار</button></nav>
+ <nav class="tabs" aria-label="الأقسام"><button data-a="home" id="t1">اطبخ</button><button data-a="lab" id="t2">البهارات</button><button data-a="sauce" id="t4">الصلصات</button><button data-a="pantry" id="t5">المطبخ</button><button data-a="sec" id="t3">الأسرار</button></nav>
 </header>
 <main>
  <section id="stage" aria-label="خريطة النكهة"><canvas id="cv" aria-hidden="true"></canvas><div id="pins"></div></section>
@@ -500,6 +500,25 @@ function analyse(ids){
  if(ear.length>1&&!fr.length)o.push('<li class="x"><span><b>ثقيلة:</b> تحتاج كزبرة أو نومي بصرة حتى تتنفس.</span></li>');
  if(ids.length>6)o.push('<li class="w"><span><b>زحمة:</b> أكثر من 6 بهارات، شيل واحد وشوف الفرق.</span></li>');
  return o}
+/* ===== قائمة المطبخ: [الاسم، أساسي؟، السبب أو الحفظ] ===== */
+const PN=[
+['البهارات','بعلبة محكمة، بعيد عن الطباخ والضوء.',[['ملح ناعم',1,'الأهم بكل المطبخ. ثبّت على نوع واحد حتى يضبط قياسك.'],['فلفل أسود حب',1,'اطحنه وقت الحاجة، عطره يضعف بسرعة.'],['كمون',1,'للحم والكباب والبقوليات.'],['كزبرة ناشفة',1,'تلم كل البهارات.'],['بابريكا',1,'لون وحلاوة للدجاج.'],['كركم',1,'للتمن والكاري، بكمية قليلة.'],['قرفة',1,'للحم والحلويات.'],['هيل',1,'حب، واطحن منه حسب الحاجة.'],['ثوم بودرة',1,'للتتبيل بالقلاية الهوائية.'],['أوريغانو',1,'للبيتزا والطماطة والدجاج.'],['فلفل حار',0,'رشة تكفي.'],['بابريكا مدخنة',0,'طعم الفحم بدون فحم.'],['بصل بودرة',0,'عمق بدون رطوبة.'],['بهار حلو',0,'للحم والتمن.'],['زعتر يابس',0,'للفطر والدجاج.'],['سماق',0,'حموضة جافة بالنهاية.'],['نومي بصرة',0,'للمرق والسمك.'],['زنجبيل',0,'للكاري والصلصات.'],['ورق غار',0,'للمرق والتمن.'],['قرنفل',0,'حبتين أو ثلاثة بس.'],['جوزة الطيب',0,'حبة كاملة تنبرش، للصوص الأبيض.']]],
+['الزيوت والحموضة والصلصات','سد القناني زين بعد كل استعمال.',[['زيت زيتون',1,'للسلطة واللمسة الأخيرة. ابعده عن الضوء والحرارة.'],['زيت نباتي محايد',1,'للحرارة العالية.'],['خل',1,'للسلطة والتتبيل.'],['ليمون',1,'يبقى أطول بالثلاجة.'],['معجون طماطة',1,'الباقي جمّده بملاعق.'],['طماطة معلبة',1,'للبيتزا والشكشوكة.'],['مرق دجاج قليل الملح',1,'أساس الصوصات الخفيفة.'],['صويا صوص قليل الملح',0,'أومامي سريع. بيه صويا وقمح.'],['خردل',0,'يثبّت صوص السلطة.'],['زيت بخاخ',0,'يقلل الزيت بالقلاية الهوائية.']]],
+['المواد الجافة','بعلب محكمة، واكتب عليها تاريخ الفتح.',[['رز بسمتي',1,'اغسله وانقعه 30 دقيقة.'],['طحين',1,'لا تاكله ني، لأنه ممكن يحمل بكتيريا.'],['شوفان',1,'فطور يشبّع وبيه ألياف.'],['عدس',1,'بروتين نباتي سريع وبدون نقع.'],['حمص أو فاصوليا',1,'المعلّب اشطفه حتى يقل ملحه.'],['معكرونة',1,'وجبة سريعة.'],['نشا',1,'يثخّن الصوص ويقرمش القشرة.'],['سكر',1,'رشة توازن حموضة الطماطة.'],['بقسماط',0,'للتغليف والكفتة.'],['بيكنگ باودر',0,'للأجنحة والعجين السريع.'],['خميرة فورية',0,'بعد الفتح خليها بالثلاجة.'],['سمسم ومكسرات',0,'بالثلاجة حتى ما تزنّخ.']]],
+['الثلاجة','حرارتها 4°م أو أقل. اللحم الني دايماً بالرف الجوّاني.',[['بيض',1,'بعلبته وجوّه الثلاجة، مو بالباب.'],['لبن يوناني قليل الدسم',1,'للتتبيل والصلصات والفطور.'],['حليب قليل الدسم',1,'للصوص الأبيض الخفيف.'],['زبد',1,'شوية منه بالنهاية تكفي.'],['بارميزان',1,'كمية قليلة وطعم قوي.'],['معدنوس وكزبرة خضرا',1,'لفها بكلينكس رطب وكيس.'],['جبن قريش',0,'بروتين عالي وسعرات قليلة.'],['موزاريلا قليلة الدسم',0,'للبيتزا والرول.']]],
+['الفريزر','حرارته 18°م تحت الصفر. اكتب التاريخ على كل كيس.',[['صدر دجاج مقسّم حصص',1,'ذوّبه بالثلاجة من قبل بيوم، مو على الميز.'],['لحم قليل الدهن',1,'المفروم الأحسن خلال 3 إلى 4 أشهر.'],['خضرة مجمدة',1,'تتجمد وهي طازجة، وما تخرب بسرعة.'],['سبانخ مجمدة',0,'اعصرها زين قبل الاستعمال.'],['سمك فيليه',0,'وجبة خفيفة وسريعة.'],['خبز',0,'يرجع طازج بالتحميص.']]],
+['الخضرة الدائمة','البصل بعيد عن البطاطا، لأن سوة يخربون أسرع.',[['بصل',1,'بمكان ناشف ومظلم وبيه هوا.'],['ثوم',1,'برّه الثلاجة وهو كامل.'],['طماطة',1,'برّه الثلاجة لمن تستوي.'],['خيار',1,'للسلطة والتزاتزيكي.'],['بطاطا',1,'بمكان مظلم. ارمي الخضرا أو اللي بيها براعم هواي.'],['فلفل بارد',0,'حلاوة ولون.'],['جزر',0,'يبقى أسابيع بالثلاجة.'],['زنجبيل طازج',0,'جمّده وابرشه مباشرة.']]],
+['الأدوات','الأول والثاني يفرقون بالنتيجة أكثر من الباقي.',[['محرار أكل رقمي',1,'ينهي مشكلة الدجاج الناشف والني.'],['ميزان مطبخ',1,'للملح والمقادير والسعرات.'],['سچينة شيف ومسن',1,'الحادة آمن من العمية.'],['لوحين تقطيع',1,'واحد للحم الني، وواحد للخضرة.'],['مقلاة غير لاصقة',1,'نار وسط، ولا تسخنها فارغة.'],['جدر ويا غطا',1,'للتمن والمرق.'],['صينية فرن',1,'ومقلوبة تصير حجر بيتزا.'],['ملاعق وأكواب قياس',1,'للبهارات والسوائل.'],['ملقط وملعقة خشب',1,'للتقليب بدون ما تثگب اللحم.'],['مصفى',1,'للرز والطماطة.'],['طاسات خلط',1,'اثنين أو ثلاثة بأحجام.'],['مبشرة ناعمة',0,'لليمون والبارميزان.'],['مقلاة ثقيلة',0,'قشرة أحسن للستيك.'],['مشبك معدن',0,'يبقي المقلي مقرمش.'],['قلاية هوائية',0,'قرمشة بزيت قليل.'],['خلاط',0,'للصلصات.'],['هاون أو مطحنة بهار',0,'عطر أقوى بهواي.']]],
+['السلامة والحفظ','أكثر قسم ينساه الناس، وهو الأهم.',[['طفاية حريق',1,'تكون مناسبة لحرايق المطبخ، وقريبة من الباب مو من الطباخ.'],['كاشف دخان',1,'جرّبه كل شهر.'],['غطا معدن بحجم المقلاة',1,'يخنق نار الزيت. لا تصب ماي أبداً.'],['كفوف حرارية',1,'ناشفة دايماً، المبللة تحرق.'],['ورق مطبخ',1,'تنشيف اللحم سر التحمير.'],['علب حفظ محكمة',1,'البقايا للثلاجة خلال ساعتين.'],['صابون إيد',1,'20 ثانية بعد اللحم الني.'],['ورق زبدة',0,'شيّك أقصى حرارة يتحملها.'],['لاصق وقلم للتاريخ',0,'حتى تعرف شنو لازم ينأكل أول.']]]];
+const PK='spicelab-pantry';let PH=(()=>{try{return JSON.parse(localStorage.getItem(PK))||{}}catch(e){return{}}})(),pf='all';
+const pShow=x=>pf=='all'||(pf=='must'?x[1]:!PH[x[0]]);
+const pStat=()=>{const a=PN.flatMap(g=>g[2]),m=a.filter(x=>x[1]);return{h:m.filter(x=>PH[x[0]]).length,m:m.length,t:a.filter(x=>PH[x[0]]).length,a:a.length}};
+function pHead(){const z=pStat();return `<div class="row"><b>${z.h} من ${z.m} أساسي</b><span class="cap">المجموع ${z.t} من ${z.a}</span></div><div class="tk"><i style="width:${z.h/z.m*100}%;background:#d3ad6c"></i></div>`}
+function pantry(){const G=PN.map(g=>[g[0],g[1],g[2].filter(pShow)]).filter(g=>g[2].length);
+ return `<h1>أساسيات المطبخ</h1><p class="sub">أشّر على الموجود عندك، والباقي قائمة تسوقك.</p><div class="box" id="ph">${pHead()}</div>
+ <div class="crumbs" style="margin:14px 0 0">${[['all','الكل'],['must','الأساسي بس'],['miss','الناقص عندي']].map(([k,n])=>`<button class="pill" data-a="pf" data-k="${k}" aria-pressed="${pf==k}">${n}</button>`).join('')}</div>
+ ${G.length?G.map(g=>`<h2>${g[0]}</h2><p class="cap">${g[1]}</p><ul class="ing">${g[2].map(x=>`<li><label><input type="checkbox" data-pt="${x[0]}" ${PH[x[0]]?'checked':''}><span>${x[0]}<small class="kc">${x[2]}</small></span>${x[1]?'<q>أساسي</q>':''}</label></li>`).join('')}</ul>`).join(''):'<p class="det" style="margin-top:24px">مطبخك كامل، ما ناقصك شي.</p>'}`}
+document.addEventListener('change',e=>{const k=e.target.dataset.pt;if(!k)return;if(e.target.checked)PH[k]=1;else delete PH[k];try{localStorage.setItem(PK,JSON.stringify(PH))}catch(_){}$('#ph').innerHTML=pHead()});
 /* ===== الشاشات ===== */
 const crumbs=()=>`<div class="crumbs">${S.p?`<button class="pill" data-a="back0">${PRO[S.p].n} ✕</button>`:''}${S.m&&S.p!='pizza'?`<button class="pill" data-a="back1">${ME[S.m].n} ✕</button>`:''}</div>`;
 function ask(){
@@ -560,14 +579,14 @@ function lab(){const R=mix(),last=sel[sel.length-1],L=last&&SP[last];
  return out+`<h2>قواعد الدمج</h2><div class="rules">${RULES.map(r=>`<details><summary>${r[0]}</summary><p>${r[1]}</p></details>`).join('')}
  <details><summary>شلون ينحسب الجيج؟</summary><p><b>الترابط:</b> أغلب الوزن لتكرار الزوج سوة بـ ${BL.length} خلطة تقليدية، والباقي لتشابه المركبات الطيّارة.</p><p><b>ليش مو كيمياء بس؟</b> لأن مشاركة المركبات شائعة بالمطابخ الغربية، والعكس صحيح بشرق آسيا والهند.</p><p><b>الوضوح:</b> الناس يميّزون حوالي 4 روائح كحد أقصى داخل الخليط، فالزحمة تخصم درجات.</p><p><b>الاختبار:</b> أخفينا كل خلطة تقليدية وقارناها ويا 2000 خلطة عشوائية بنفس العدد. المعادلة فضّلت الحقيقية حوالي 85% من المرات، والكيمياء وحدها 71%.</p><p><b>الحدود:</b> الأوزان وقوة كل بهار ونسب المركبات تقديرية. الدرجة تقيس التناسق المألوف، والدرجة الواطية تعني «قليل مجرّب» مو «مستحيل». لسانك هو الحكم.</p></details></div>
  <h2>دليل كل بهار</h2><div class="tw"><table><tr><th>البهار</th><th>المركب المميز</th><th>الدور</th></tr>${Object.values(SP).map(v=>`<tr><td>${v.n}</td><td>${v.k}</td><td>${ROLE[v.r][0]}</td></tr>`).join('')}</table></div>`}
-const keep=()=>{if(!['lab','sec','sauce'].includes(S.v))S.back=S.v};
+const keep=()=>{if(!['lab','sec','sauce','pantry'].includes(S.v))S.back=S.v};
 let W={};
 function pins(){const lb=S.v=='lab',ids=lb?Object.keys(SP):S.v=='prep'?Object.keys(rec().b):[];
  W=lb?Object.fromEntries(sel.map(i=>[i,amt[i]/REF[i]])):S.v=='sauce'&&S.sc!=null?{...SA[S.sc].b}:S.d!=null?{...rec().b}:S.p?{...PRO[S.p].e}:{cor:1,cum:1.4,cin:1,sum:.8,pep:.6};
  const Y={};if(!lb){const H=$('#stage').clientHeight||340,g=38/Math.max(300,H);[...ids].sort((a,b)=>SP[a].y-SP[b].y).forEach((i,n,l)=>{let y=SP[i].y*.86+.05;l.slice(0,n).forEach(j=>{if(Math.abs(SP[i].x-SP[j].x)<.25&&y-Y[j]<g)y=Y[j]+g});Y[i]=y})}
  $('#pins').innerHTML=ids.map(i=>{const a=lb?`button data-a="tog" data-k="${i}" aria-pressed="${sel.includes(i)}"`:'span';return `<${a} class="pin ${lb&&!sel.includes(i)?'':'on'}" style="left:${SP[i].x*100}%;top:${lb?SP[i].y*92+3:Y[i]*100}%">${(()=>{if(!lb||!sel.length||sel.includes(i))return '<i></i>';const v=mix([...sel,i]).s;return `<em style="color:${BAND(v)[1]}">${v}</em>`})()}${SP[i].n}</${lb?'button':'span'}>`}).join('')+(lb?'<span class="ax" style="left:8px;bottom:4px">منعش</span><span class="ax" style="right:8px;bottom:4px">ترابي</span>':'');wake()}
-function render(top=true){document.body.dataset.v=S.v;$('#t1').setAttribute('aria-pressed',!['lab','sec','sauce'].includes(S.v));$('#t4').setAttribute('aria-pressed',S.v=='sauce');$('#t3').setAttribute('aria-pressed',S.v=='sec');$('#t2').setAttribute('aria-pressed',S.v=='lab');
- panel.innerHTML={ask,prep,cook,lab,sec,sauce}[S.v]();pins();if(S.v=='lab'){const z=mix();sweep(z?z.s:0);miniSee()}if(S.v=='cook'){tick();save()}
+function render(top=true){document.body.dataset.v=S.v;$('#t1').setAttribute('aria-pressed',!['lab','sec','sauce','pantry'].includes(S.v));$('#t4').setAttribute('aria-pressed',S.v=='sauce');$('#t5').setAttribute('aria-pressed',S.v=='pantry');$('#t3').setAttribute('aria-pressed',S.v=='sec');$('#t2').setAttribute('aria-pressed',S.v=='lab');
+ panel.innerHTML={ask,prep,cook,lab,sec,sauce,pantry}[S.v]();pins();if(S.v=='lab'){const z=mix();sweep(z?z.s:0);miniSee()}if(S.v=='cook'){tick();save()}
  if(top){scrollTo(0,0);panel.scrollTop=0}}
 function say(){if(!S.voice||!('speechSynthesis'in window))return;speechSynthesis.cancel();const x=rec().q[S.i];if(!x)return;const u=new SpeechSynthesisUtterance(x.c+'. '+x.d);u.lang='ar-SA';speechSynthesis.speak(u)}
 function beep(){try{for(let i=0;i<5;i++){const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.35;o.frequency.value=880;g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+.25);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.26)}}catch(e){}if(navigator.vibrate)navigator.vibrate([300,150,300])}
@@ -586,8 +605,9 @@ document.addEventListener('change',e=>{if(e.target.dataset.c)checked[e.target.da
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const k=b.dataset.k,a=b.dataset.a;let top=true;
  const go=i=>{if(timers[S.i]&&timers[S.i].done)timers[S.i].seen=true;S.i=i;render();say()};
  switch(a){
- case'home':if(['lab','sec','sauce'].includes(S.v))S.v=S.back||'ask';else if(S.v!='cook')S={...S,v:'ask',p:null,m:null,d:null};break;
+ case'home':if(['lab','sec','sauce','pantry'].includes(S.v))S.v=S.back||'ask';else if(S.v!='cook')S={...S,v:'ask',p:null,m:null,d:null};break;
  case'lab':if(S.v!='lab'){keep();S.v='lab'}break;
+ case'pantry':if(S.v!='pantry'){keep();S.v='pantry'}break;case'pf':pf=k;top=false;break;
  case'sauce':if(S.v!='sauce')keep();S.v='sauce';S.sc=null;break;case'sopen':if(S.v!='sauce')keep();S.v='sauce';S.sc=+k;S.sn=S.d!=null?S.n:4;break;case'sback':S.sc=null;break;
  case'sn-':S.sn=Math.max(1,(S.sn||4)-1);top=false;break;case'sn+':S.sn=Math.min(12,(S.sn||4)+1);top=false;break;
  case'srec':{const[p,m]=k.split('-');S={...S,v:'prep',p,m:m.slice(0,-1),d:+m.slice(-1),i:0};S.th=rec().th||0;checked={};timers={};break}

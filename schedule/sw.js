@@ -1,4 +1,4 @@
-const C='schedule-v5',
+const C='schedule-v6',
  ASSETS=['./','index.html','old.html','sfx.js','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'],
  FONT_HOSTS=['fonts.googleapis.com','fonts.gstatic.com'];
 self.addEventListener('install',e=>{

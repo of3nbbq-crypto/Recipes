@@ -671,9 +671,9 @@ var __objRest = (source, exclude) => {
     if (!items().length) h = first2();
     else if (V.v === "day") {
       let d = V.d;
-      if (d === today() && now() < 300) {
+      if (d === today()) {
         const y = plus(d, -1);
-        h += `<div class="pan"><p class="lb2" style="margin-top:0">أي يوم تسجل؟</p><div class="ch" style="margin:0">${[[d, "اليوم"], [y, "أمس"]].map(([k, t]) => `<button data-a="rvday" data-d="${k}" aria-pressed="${(NY ? y : d) === k}">${DN[dow(k)]} · ${t}</button>`).join("")}</div></div>`;
+        h += `<div class="pan"><p class="lb2" style="margin-top:0">أي يوم تسجل؟</p><div class="ch" style="margin:0">${[[d, "اليوم"], [y, "أمس"]].map(([k, t]) => `<button data-a="rvday" data-d="${k}" aria-pressed="${(NY ? y : d) === k}">${t} · ${DN[dow(k)]} ${dm(k)}</button>`).join("")}</div></div>`;
         if (NY) d = y;
       }
       if (d <= today()) h += kcal2(d) + review2(d);
@@ -1274,8 +1274,8 @@ var __objRest = (source, exclude) => {
       });
     }
   }, review2 = function(d) {
-    const v = rvOf(d), ti = "قيّم يومك: " + DN[dow(d)];
-    if (v && (!RV || RV.d !== d)) return `<div class="pan rv" id="rvp"><div class="rvh"><b class="mk" style="--k:${hue(v.n)}">${+v.n}</b><div><h2>تقييم ${DN[dow(d)]}</h2><small>${+v.n} من 10${SUP[v.s] ? ` · المكملات: <span style="color:${SUP[v.s][1]}">${SUP[v.s][0]}</span>` : ""}</small></div><button class="go2" data-a="rved" data-d="${d}">تعديل</button></div>${v.x ? `<p class="lb2">أغلاطي</p><p class="rvx">${esc(v.x)}</p>` : ""}</div>`;
+    const v = rvOf(d), ti = "قيّم " + DN[dow(d)] + " " + dm(d) + (d === today() ? " (اليوم)" : d === plus(today(), -1) ? " (أمس)" : "");
+    if (v && (!RV || RV.d !== d)) return `<div class="pan rv" id="rvp"><div class="rvh"><b class="mk" style="--k:${hue(v.n)}">${+v.n}</b><div><h2>تقييم ${DN[dow(d)]} ${dm(d)}</h2><small>${+v.n} من 10${SUP[v.s] ? ` · المكملات: <span style="color:${SUP[v.s][1]}">${SUP[v.s][0]}</span>` : ""}</small></div><button class="go2" data-a="rved" data-d="${d}">تعديل</button></div>${v.x ? `<p class="lb2">أغلاطي</p><p class="rvx">${esc(v.x)}</p>` : ""}</div>`;
     if (!RV || RV.d !== d) RV = { d, n: 0, x: "", s: "" };
     return `<div class="pan rv" id="rvp"><h2>${ti}</h2><p class="lb2">كم تعطيه من 10؟</p><div class="ten">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => `<button data-a="rvn" data-i="${n}" style="--k:${hue(n)}" aria-pressed="${RV.n === n}">${n}</button>`).join("")}</div><label class="lb2" for="rvt" style="display:block">شنو الأغلاط اللي سويتها؟</label><textarea id="rvt" rows="3" maxlength="1500" placeholder="اكتبها أو قولها بالمايك">${esc(RV.x)}</textarea><p class="lb2">هل كمّلت مكملاتك الغذائية؟</p><div class="sup">${Object.keys(SUP).map((k) => `<button data-a="rvp" data-i="${k}" style="--k:${SUP[k][1]}" aria-pressed="${RV.s === k}">${SUP[k][0]}</button>`).join("")}</div><button class="pri wide" data-a="rvs">احفظ التقييم</button></div>`;
   }, weekReview2 = function() {
@@ -1578,7 +1578,19 @@ var __objRest = (source, exclude) => {
           c[a] = __spreadValues({}, A);
           delete c[a].rv;
         }
-        for (const k in (o.v === 2 ? o.m2 : o.merge) || {}) c[k] = deep(k in c ? c[k] : cur2(k) || (/^d_/.test(k) ? { done: {}, skip: {} } : {}), (o.v === 2 ? o.m2 : o.merge)[k]);
+        for (const [a, b] of o.mvday || []) {
+          const A = (k) => k in c ? c[k] : cur2(k), x = A(a), y = A(b) || { done: {}, skip: {} };
+          if (!x) continue;
+          const B = __spreadProps(__spreadValues({}, y), { done: __spreadValues({}, y.done) }), ids = new Set(on(b.slice(2)).map((i) => i.id)), z = __spreadProps(__spreadValues({}, x), { done: {} });
+          for (const i in x.done || {}) if (x.done[i] && ids.has(i)) B.done[i] = x.done[i];
+          if (x.rv) B.rv = y.rv ? __spreadProps(__spreadValues(__spreadValues({}, x.rv), y.rv), { x: [.../* @__PURE__ */ new Set([y.rv.x, x.rv.x])].filter(Boolean).join("\n") }) : x.rv;
+          if (x.kc && !(y.kc && (hasD(y.kc) || (y.kc.e || []).length))) B.kc = x.kc;
+          delete z.rv;
+          delete z.kc;
+          c[a] = z;
+          c[b] = B;
+        }
+        for (const k in (o.v >= 2 ? o.m2 : o.merge) || {}) c[k] = deep(k in c ? c[k] : cur2(k) || (/^d_/.test(k) ? { done: {}, skip: {} } : {}), (o.v >= 2 ? o.m2 : o.merge)[k]);
         if (Object.keys(c).length && !valid(c)) throw new Error("entry " + e.n);
         for (const k of o.del || []) if (/^[it]_\w+$/.test(k) && cur2(k)) c[k] = null;
         Object.assign(ch, c);
@@ -1587,6 +1599,10 @@ var __objRest = (source, exclude) => {
       const ks = Object.keys(ch);
       if (ks.length) {
         for (const k of ks) bk[k] = docs[k] || null;
+        try {
+          localStorage.setItem("jadwal-before", JSON.stringify(bk));
+        } catch (e) {
+        }
         snd("allDone");
         const y = scrollY;
         put2(ch);
@@ -1855,8 +1871,8 @@ var __objRest = (source, exclude) => {
       ch["d_" + F.d] = dd;
       ch[nid] = __spreadProps(__spreadValues({}, o), { date: F.d });
     } else ch[id] = __spreadProps(__spreadValues({}, o), { date: F.d });
-    const dm = dayDoc(F.d).mv;
-    if (dm && F.id && dm[F.id] !== void 0) {
+    const dm2 = dayDoc(F.d).mv;
+    if (dm2 && F.id && dm2[F.id] !== void 0) {
       const q2 = ch["d_" + F.d] || dcopy(F.d);
       q2.mv = __spreadValues({}, q2.mv);
       delete q2.mv[F.id];
@@ -2113,6 +2129,7 @@ var __objRest = (source, exclude) => {
   let RV = null;
   const rvOf = (d) => dayDoc(d).rv, hue = (n) => n <= 3 ? "#ff5a5f" : n <= 6 ? "#ffb02e" : "#2fd38f";
   const SUP = { y: ["كاملة", "#2fd38f"], p: ["بعضها", "#ffb02e"], n: ["لا", "#ff5a5f"] };
+  const dm = (d) => +d.slice(8) + "/" + +d.slice(5, 7);
   let NY = false;
   const GYM = [["قاعة: الجزء العلوي", 70], ["كيس: تقنية", 50], ["قاعة: الرجلين + قفز", 65], ["كيس: جولات قوية", 45], ["قاعة: الجسم كله", 60], ["تحمّل هادئ / HIIT", 50]];
   setInterval(() => {
